@@ -324,7 +324,7 @@ localStorage.setItem('dolbom_region','gg');
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script>
 // ===== Config =====
-const VER='2026.11.27.127';
+const VER='2026.12.01.128';
 const FB_URL='https://dolbom-schedule-default-rtdb.asia-southeast1.firebasedatabase.app';
 const SHEET_ID='1dhcmDkkDGe3Bw4jY3vfPcJGq5H-EGhB3mL4BXqgJiBQ';
 const CSV_URL='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&gid=1995986285';
@@ -332,6 +332,8 @@ const CSV_URL_GG='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tq
 const SAMPLE_CSV='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&gid=1820061412';
 const RECV_CSV_BS='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&gid=144225567'; // 부산 시공
 const RECV_CSV_GG='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&gid=1995986285'; // 경기 시공
+let recvDetail={}; // {접수일: [{team,workDate,time,addr,py,product,move}]} 시공 접수 상세
+let recvOpen={}; // 접수 현황에서 펼쳐 둔 날짜 (화면이 다시 그려져도 유지)
 let sampleDaily={}; // {YYYY-MM-DD: 건수} 샘플 접수 일별
 let recvDaily={};   // {YYYY-MM-DD: 건수} 시공 접수 일별 (부산+경기 전체, 접수일 기준)
 let CSV_OFF_URL='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&gid=1383634653';
@@ -730,36 +732,67 @@ const _recv=_recvIdx>=0?(r[_recvIdx]||'').trim():'';
 J.push({id,csvRow,time:r[0],category:r[1]||'',addr:r[3]||'',date:ds,phone:r[4]||'',chatUrl:r[18]||'',channelName:r[19]||'',py:r[6]||'',scope:r[7]||'',doff,mat,dist:0,isNew:false,sasu:(r[10]||'').trim(),busasu:(r[11]||'').trim(),vehicle:(r[12]||'').trim(),color:(r[20]||'').trim(),sold:parseInt(String(r[24]||'').replace(/[^0-9]/g,''))||0,reportAt:(r[30]||'').trim(),reported:(String(r[24]||'').trim()!==''||!!(r[30]||'').trim()),receivedAt:_recv})}}
 
 // 시공 CSV(부산/경기) → 접수일 기준 일별 집계. reset=true면 recvDaily 초기화
-function accumRecvDaily(text,reset){
-if(reset)recvDaily={};
-const lines=text.split('\n');if(lines.length<2)return;
-const h=[];let hc='',hq=false;
-for(let c=0;c<lines[0].length;c++){const ch=lines[0][c];if(ch==='"'){hq=!hq}else if(ch===','&&!hq){h.push(hc.trim().replace(/^"|"$/g,''));hc=''}else{hc+=ch}}
-h.push(hc.trim().replace(/^"|"$/g,''));
+// ── 시공 접수 집계 — reservation.html '일별 접수'와 같은 기준 (2026-12-01) ──
+//   시간이 오전/오후(이전설치 포함)인 행 · 시공일 있는 행만 / 구분 '취소'·차단 표시("오전/오후예약 x")는 제외
+//   특이사항에 엔터가 든 행도 빠지지 않게 따옴표 안 줄바꿈을 처리하는 파서로 읽음 (줄 단위로 끊으면 뒤 칸인 접수일을 놓침)
+function recvCsvRows(text){
+const rows=[];let cur='',row=[],inQ=false;
+for(let i=0;i<text.length;i++){
+const ch=text[i];
+if(inQ){if(ch==='"'){if(text[i+1]==='"'){cur+='"';i++}else{inQ=false}}else{cur+=ch}}
+else if(ch==='"'){inQ=true}
+else if(ch===','){row.push(cur);cur=''}
+else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cur);cur='';rows.push(row);row=[]}
+else{cur+=ch}
+}
+if(cur!==''||row.length){row.push(cur);rows.push(row)}
+return rows}
+function recvIsBlocked(addr){return /^(오전|오후)?\s*예약\s*[xX✕×](\s|$)/.test(String(addr||'').trim())}
+function recvWorkDate(raw){const s=String(raw||'').trim();if(!s)return '';const m=s.match(/^(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);if(m)return m[1]+'-'+String(+m[2]).padStart(2,'0')+'-'+String(+m[3]).padStart(2,'0');if(/^\d{8}$/.test(s))return s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8);return s.slice(0,10)}
+function accumRecvDaily(text,reset,team){
+if(reset){recvDaily={};recvDetail={}}
+const rows=recvCsvRows(text);if(rows.length<2)return;
+const h=rows[0].map(x=>String(x).trim());
 const idx=h.findIndex(x=>x==='접수일'||x==='접수일시');if(idx<0)return;
-const tIdx=h.findIndex(x=>x==='시간');// 오전/오후만 시공으로 카운트 (AS·실측 제외)
-for(let i=1;i<lines.length;i++){
-const r=[];let cur='',inQ=false;
-for(let c=0;c<lines[i].length;c++){const ch=lines[i][c];if(ch==='"'){inQ=!inQ}else if(ch===','&&!inQ){r.push(cur.trim().replace(/^"|"$/g,''));cur=''}else{cur+=ch}}
-r.push(cur.trim().replace(/^"|"$/g,''));
-const _t=(tIdx>=0?r[tIdx]:r[0])||'';
-if(!(_t.startsWith('오전')||_t.startsWith('오후')))continue; // AS·실측·이전설치 제외
-let rd=(r[idx]||'').trim();if(!rd)continue;
+const col=(n,d)=>{const k=h.indexOf(n);return k>=0?k:d};
+const iT=col('시간',0),iG=col('구분',1),iD=col('시공일',2),iA=col('주소',3),iP=col('평수',6),iM=col('제품',8);
+const seen={};let seq=0; // 시공일이 시트에 처음 나온 순서 — 펼친 목록을 예약관리와 같은 순서로 보여주기 위함
+for(let i=1;i<rows.length;i++){
+const r=rows[i];const g=k=>String(r[k]==null?'':r[k]).trim();
+const t=g(iT),wd=recvWorkDate(g(iD));
+if(!t||!wd)continue;
+if(seen[wd]===undefined)seen[wd]=seq++;
+if(!(t==='오전'||t==='오후'||t==='오전(이전설치)'||t==='오후(이전설치)'))continue; // AS·실측 등 제외
+const cat=g(iG),addr=g(iA);
+if(cat.includes('취소'))continue; // 취소 건 제외
+if(recvIsBlocked(addr))continue; // 회의 등 차단 표시 제외
+let rd=g(idx);if(!rd)continue;
 rd=rd.replace(/\./g,'-').replace(/\s/g,'');
 const m=rd.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);if(!m)continue;
 const ds=`${m[1]}-${String(parseInt(m[2])).padStart(2,'0')}-${String(parseInt(m[3])).padStart(2,'0')}`;
 recvDaily[ds]=(recvDaily[ds]||0)+1;
+(recvDetail[ds]=recvDetail[ds]||[]).push({team:team||'',workDate:wd,time:t.replace('(이전설치)',''),addr,py:g(iP),product:g(iM),move:cat.includes('이전설치')||t.includes('이전설치'),o:[team==='경기'?1:0,seen[wd],t.startsWith('오전')?0:1,i]});
 }}
-// 부산+경기 시공 CSV 둘 다 받아 recvDaily 갱신
+function toggleRecvDetail(ds){recvOpen[ds]=!recvOpen[ds];const row=document.getElementById('rd_'+ds),a=document.getElementById('rdA_'+ds);if(row)row.style.display=recvOpen[ds]?'table-row':'none';if(a)a.textContent=recvOpen[ds]?'▾':'▸'}
+function recvDetailHtml(ds){ // 접수일 한 줄을 눌렀을 때 펼쳐지는 목록 (예약관리 '일별 접수' 상세와 같은 내용·순서, 전화번호만 뺌)
+return (recvDetail[ds]||[]).slice().sort((a,b)=>{for(let k=0;k<4;k++){if(a.o[k]!==b.o[k])return a.o[k]-b.o[k]}return 0}).map(it=>{
+const tg=`<span style="font-size:9px;color:#fff;background:${it.team==='부산'?'#EF6C5A':'#4A90D9'};padding:1px 5px;border-radius:4px;font-weight:600">${escH(it.team)}</span>`;
+const wm=String(it.workDate||'').match(/\d{4}-(\d{1,2})-(\d{1,2})/);
+const wk=wm?`<span style="font-size:9px;color:var(--purple);background:rgba(191,90,242,.16);padding:1px 5px;border-radius:4px;font-weight:600;margin-left:3px">🗓 ${parseInt(wm[1])}/${parseInt(wm[2])}${it.time?' '+escH(it.time):''} 시공</span>`:'';
+const mv=it.move?'<span style="font-size:9px;color:var(--yellow);background:rgba(255,214,10,.14);padding:1px 5px;border-radius:4px;font-weight:700;margin-right:4px">이전설치</span>':'';
+const pr=it.product?`<span style="color:var(--green);font-weight:600">${escH(it.product)}</span>`:'';
+const sz=it.py?` · ${escH(it.py)}`:'';
+return `<div style="padding:6px 8px;border-bottom:1px solid var(--border);font-size:10px;line-height:1.5"><div>${tg}${wk}</div><div style="color:var(--text);font-weight:600;margin-top:2px;word-break:keep-all">${escH(it.addr)||'(주소 없음)'}</div><div style="color:var(--dim);margin-top:1px">🏠 ${mv}${pr}${sz}</div></div>`;
+}).join('')}
 async function loadRecvDaily(){
 try{
 const [bs,gg]=await Promise.all([
 csvFetch(RECV_CSV_BS),
 csvFetch(RECV_CSV_GG)
 ]);
-recvDaily={};
-accumRecvDaily(bs,false);
-accumRecvDaily(gg,false);
+recvDaily={};recvDetail={};
+accumRecvDaily(bs,false,'부산');
+accumRecvDaily(gg,false,'경기');
 if(currentTab==='month'&&!monthEmp)renderMonth();
 }catch(e){console.error('접수일 집계 실패:',e)}
 }
@@ -2913,6 +2946,7 @@ Object.keys(recvDaily).forEach(ds=>{if(ds.startsWith(_prefix))_resDaily[ds]=recv
 Object.keys(sampleDaily).forEach(ds=>{if(ds.startsWith(_prefix))_samDaily[ds]=sampleDaily[ds];});
 const _totalRes=Object.values(_resDaily).reduce((a,b)=>a+b,0);
 const _totalSam=Object.values(_samDaily).reduce((a,b)=>a+b,0);
+const _totalMove=Object.keys(_resDaily).reduce((a,ds)=>a+(recvDetail[ds]||[]).filter(x=>x.move).length,0); // 이전설치 건수
 const _td=new Date();const _todayStr=`${_td.getFullYear()}-${String(_td.getMonth()+1).padStart(2,'0')}-${String(_td.getDate()).padStart(2,'0')}`;
 const _todayRes=_resDaily[_todayStr]||0,_todaySam=_samDaily[_todayStr]||0;
 const _hasRecv=_totalRes>0;
@@ -2929,14 +2963,16 @@ const dow=['일','월','화','수','목','금','토'][new Date(ds).getDay()];
 const isToday=ds===_todayStr;const dy=new Date(ds).getDay();
 const dc=isToday?'var(--text)':dy===0?'var(--red)':dy===6?'var(--blue)':'var(--dim)';
 const rW=rv?Math.max(rv/_maxV*100,5):0,sW=sv?Math.max(sv/_maxV*100,5):0;
-_rows+=`<tr>
-<td style="padding:3px 6px 3px 0;text-align:left;white-space:nowrap;width:56px;color:${dc};font-weight:${isToday?'800':'500'}">${d}일(${dow})</td>
+const _op=!!recvOpen[ds];
+_rows+=`<tr${rv?` onclick="toggleRecvDetail('${ds}')" style="cursor:pointer"`:''}>
+<td style="padding:3px 6px 3px 0;text-align:left;white-space:nowrap;width:64px;color:${dc};font-weight:${isToday?'800':'500'}">${d}일(${dow})${rv?`<span id="rdA_${ds}" style="color:var(--dim);font-size:9px;margin-left:3px">${_op?'▾':'▸'}</span>`:''}</td>
 <td style="padding:3px 4px;text-align:right;font-weight:700;color:${rv?'var(--green)':'var(--dim)'};width:24px">${rv||'-'}</td>
 <td style="padding:3px 4px;text-align:right;font-weight:700;color:${sv?'var(--text)':'var(--dim)'};width:24px">${sv||'-'}</td>
 <td style="padding:3px 0 3px 6px"><div style="display:flex;flex-direction:column;gap:2px">
 ${rv?`<div style="height:6px;width:${rW}%;background:var(--green);border-radius:2px"></div>`:''}
 ${sv?`<div style="height:6px;width:${sW}%;background:var(--dim);border-radius:2px;opacity:.5"></div>`:''}
 </div></td></tr>`;
+if(rv)_rows+=`<tr id="rd_${ds}" style="display:${_op?'table-row':'none'}"><td colspan="4" style="padding:0"><div style="background:rgba(255,255,255,.04);border-radius:8px;margin:2px 0 6px">${recvDetailHtml(ds)}</div></td></tr>`;
 }
 
 let statusCard=`<div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:14px">
@@ -2957,9 +2993,9 @@ let statusCard=`<div style="background:var(--card2);border:1px solid var(--borde
 </div>`;
 if(_rows){
 statusCard+=`<table style="width:100%;border-collapse:collapse;font-size:10px;margin-top:4px;table-layout:fixed">
-<tr style="color:var(--dim);font-weight:600"><td style="width:56px"></td><td style="text-align:right;color:var(--green);width:24px">시공</td><td style="text-align:right;color:var(--dim);width:24px">샘플</td><td></td></tr>
+<tr style="color:var(--dim);font-weight:600"><td style="width:64px"></td><td style="text-align:right;color:var(--green);width:24px">시공</td><td style="text-align:right;color:var(--dim);width:24px">샘플</td><td></td></tr>
 ${_rows}
-<tr style="border-top:1px solid var(--border);font-weight:800"><td style="padding:6px 6px 0 0;text-align:left;color:var(--text)">합계</td><td style="padding:6px 4px 0;text-align:right;color:var(--green)">${_totalRes}</td><td style="padding:6px 4px 0;text-align:right;color:var(--text)">${_totalSam}</td><td></td></tr>
+<tr style="border-top:1px solid var(--border);font-weight:800"><td style="padding:6px 6px 0 0;text-align:left;color:var(--text)">합계</td><td style="padding:6px 4px 0;text-align:right;color:var(--green)">${_totalRes}</td><td style="padding:6px 4px 0;text-align:right;color:var(--text)">${_totalSam}</td><td style="padding:6px 0 0 6px;font-size:10px;font-weight:600;color:var(--dim);white-space:nowrap">${_totalMove?`일반 ${_totalRes-_totalMove} · <span style="color:var(--yellow)">이전설치 ${_totalMove}</span>`:''}</td></tr>
 </table>`;
 }
 if(!_hasRecv)statusCard+=`<div style="font-size:10px;color:var(--yellow);margin-top:8px">⚠️ 시공 접수일 데이터를 불러오는 중이거나 비어있어요. 🔄 최신화를 눌러보세요.</div>`;
