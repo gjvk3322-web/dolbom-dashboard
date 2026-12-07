@@ -13,11 +13,12 @@
    ■ 로드: scheduler.html·scheduler-gg.html에서 guide.js 다음에 <script src="./stats.js?v=…"> — gShow(프로세스 탭 열기)를 감싸서 동작. */
 (function(){
 'use strict';
-const ST_VER='2026.10.21c';
+const ST_VER='2026.12.07a';
 const ST_START='2026-11-01';
 const RK=/scheduler-gg/i.test(location.pathname)?'gg':'bs';
 const CACHE_MS=10*60*1000;
-const ORDER={부산:['민우','세욱','경필','영호','신영','상우'],경기:['선재','현진','재문','형석','경준','승민','재범','구연']}; // 표 순서(대장 지정). 여기 없는 이름은 팀설정·기록 순으로 뒤에
+const GONE=['상우','승현']; // 퇴사자 — 표에서 뺌 (2026-12-07)
+const ORDER={부산:['민우','세욱','경필','영호','신영'],경기:['선재','현진','재문','형석','경준','승민','재범','구연']}; // 표 순서(대장 지정). 여기 없는 이름은 팀설정·기록 순으로 뒤에
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const kst=off=>new Date(Date.now()+9*3600e3+(off||0)*86400e3).toISOString().slice(0,10);
 const nn=v=>{const x=Number(v);return Number.isFinite(x)?x:0};
@@ -42,9 +43,9 @@ const CSS=`
 #stView .st-nav .ym{min-width:62px;text-align:center;font-size:13px;font-weight:800;color:var(--text)}
 #stView .st-nav button.on{background:var(--text);color:var(--bg)}
 #stView table{width:100%;border-collapse:collapse;font-size:12px}
-#stView th{font-size:10px;font-weight:700;color:var(--dim);text-align:right;padding:6px 3px;border-bottom:1px solid var(--border);white-space:nowrap}
+#stView th{font-size:10px;font-weight:700;color:var(--dim);text-align:right;padding:6px 2px;border-bottom:1px solid var(--border);white-space:nowrap}
 #stView th:first-child,#stView td:first-child{text-align:left}
-#stView td{padding:7px 3px;text-align:right;color:var(--text);border-bottom:1px solid var(--border);white-space:nowrap;font-variant-numeric:tabular-nums}
+#stView td{padding:7px 2px;text-align:right;color:var(--text);border-bottom:1px solid var(--border);white-space:nowrap;font-variant-numeric:tabular-nums}
 #stView tr.reg td{background:var(--card2);color:var(--dim);font-size:10px;font-weight:800;text-align:left;padding:4px 6px;letter-spacing:.3px}
 #stView tr.p{cursor:pointer}
 #stView tr.p.on td{background:rgba(255,255,255,.03)}
@@ -102,7 +103,7 @@ function isWork(r){if(!(r.time==='오전'||r.time==='오후'))return false;const
 function calc(){
   const today=kst(0);const rows=hist||[];
   const inRange=d=>cum?(d>=ST_START&&d<=today):(d.slice(0,7)===ym&&d>=ST_START&&d<=today);
-  const P={};const get=(reg,n)=>{const k=reg+'|'+n;return P[k]||(P[k]={reg,n,work:0,as:0,asList:[],net:0,used:0,lossN:0,asLoss:0})};
+  const P={};const get=(reg,n)=>{const k=reg+'|'+n;return P[k]||(P[k]={reg,n,work:0,as:0,asList:[],net:0,used:0,lossN:0,asLoss:0,ms:0,msOk:0,msList:[]})};
   // 작업 수
   const works=rows.filter(isWork);
   works.forEach(r=>{if(!inRange(r.date))return;crew(r).forEach(n=>get(r.region,n).work++)});
@@ -122,6 +123,14 @@ function calc(){
     if(!inRange(o.date))return;
     crew(o).forEach(n=>{const p=get(o.region,n);p.as++;p.asList.push({date:r.date,cat:r.category||'구분 없음',addr:String(r.addr||'').replace(/\(.*?\)/g,'').trim().split(' ').slice(0,3).join(' '),orig:o.date})});
   });
+  // 실측 → 성공 = 그 고객(전화 뒤 8자리)에게 실측일 뒤 날짜로 오전/오후 시공 예약이 잡힌 것(취소 제외). 달은 실측한 달 기준 (2026-12-07)
+  const okPh={};works.forEach(r=>{if(!r.ph8||r.ph8.length<8||/취소/.test(String(r.category||'')))return;(okPh[r.ph8]=okPh[r.ph8]||[]).push(r.date)});
+  rows.forEach(r=>{
+    if(String(r.time||'').trim().indexOf('실측')!==0)return;
+    if(!inRange(r.date))return;
+    const hit=(okPh[r.ph8]||[]).filter(d=>d>r.date).sort()[0]||'';
+    crew(r).forEach(n=>{const p=get(r.region,n);p.ms++;if(hit)p.msOk++;p.msList.push({date:r.date,ok:hit,addr:String(r.addr||'').replace(/\(.*?\)/g,'').trim().split(' ').slice(0,3).join(' ')})});
+  });
   // 로스 (io_stats)
   ['bs','gg'].forEach(k=>{const reg=k==='gg'?'경기':'부산';const S=STATS[k]||{};
     Object.keys(S).forEach(m=>{if(!(cum?m>=ST_START.slice(0,7):m===ym))return;const pp=S[m]&&S[m].people||{};
@@ -132,7 +141,7 @@ function calc(){
   const push=(reg,n)=>{if(names[reg]&&n&&names[reg].indexOf(n)<0)names[reg].push(n)};
   (EMP.bs||[]).forEach(n=>push('부산',n));(EMP.gg||[]).forEach(n=>push('경기',n));
   Object.values(P).forEach(p=>push(p.reg,p.n));
-  const out=[];['부산','경기'].forEach(reg=>{let l=(names[reg]||[]).map(n=>get(reg,n));
+  const out=[];['부산','경기'].forEach(reg=>{let l=(names[reg]||[]).filter(n=>GONE.indexOf(n)<0).map(n=>get(reg,n));
     if(cum)l=l.slice().sort((a,b)=>(b.as-a.as)||((b.work?b.as/b.work:0)-(a.work?a.as/a.work:0))||(b.work-a.work)); // 누적: AS 많은 순 (같으면 AS율 → 작업 수)
     l.forEach(p=>out.push(p))});
   return {list:out,asAll,asPaid,asOld,asNone};
@@ -144,15 +153,15 @@ function pct(a,b){return b?Math.round(a/b*1000)/10:null}
 function render(){
   const v=document.getElementById('stView');if(!v)return;
   const t=kst(0);
-  const head=`<div class="st-hd"><div><div class="st-title">직원별 작업 · AS · 로스</div><div class="st-sub">부산·경기 전원 · ${esc(ST_START.slice(5,7).replace(/^0/,''))}월 작업부터 · ${cum?'누적 · AS 많은 순':'작업한 달 기준'}</div></div>
+  const head=`<div class="st-hd"><div><div class="st-title">직원별 작업 · AS · 로스 · 실측</div><div class="st-sub">부산·경기 전원 · ${esc(ST_START.slice(5,7).replace(/^0/,''))}월 작업부터 · ${cum?'누적 · AS 많은 순':'작업한 달 기준'}</div></div>
     <div class="st-nav">${cum?'':`<button onclick="dolbomStats.prev()">‹</button><span class="ym">${esc(ymLabel())}</span><button onclick="dolbomStats.next()">›</button>`}<button class="${cum?'on':''}" onclick="dolbomStats.cum()">누적</button></div></div>`;
   if(busy&&!hist){v.innerHTML=head+'<div class="st-msg">불러오는 중…</div>';return}
   if(err&&!hist){v.innerHTML=head+'<div class="st-msg">'+esc(err)+'<br><u onclick="dolbomStats.refresh(1)" style="cursor:pointer">다시 시도</u></div>';return}
   const R=calc();
   let rowsH='';let lastReg='';
   R.list.forEach(p=>{
-    if(p.reg!==lastReg){lastReg=p.reg;rowsH+=`<tr class="reg"><td colspan="7">${esc(p.reg)}</td></tr>`}
-    const ar=pct(p.as,p.work);const lr=p.used?Math.round(Math.max(0,-p.net)/p.used*1000)/10:null;
+    if(p.reg!==lastReg){lastReg=p.reg;rowsH+=`<tr class="reg"><td colspan="9">${esc(p.reg)}</td></tr>`}
+    const ar=pct(p.as,p.work);const mr=p.ms?Math.round(p.msOk/p.ms*100):null;
     const on=openName===p.reg+'|'+p.n;
     rowsH+=`<tr class="p${on?' on':''}" onclick="dolbomStats.open('${esc(p.reg+'|'+p.n)}')">
       <td class="nm">${esc(p.n)}</td>
@@ -161,15 +170,18 @@ function render(){
       <td class="${ar!=null&&ar>0?'b':'d'}">${ar==null?'–':ar+'%'}</td>
       <td>${p.used||'<span class="d">–</span>'}</td>
       <td class="${p.net<0?'b':p.net>0?'g':'d'}">${p.lossN||p.asLoss?(p.net>0?'+':'')+p.net:'–'}</td>
-      <td class="${lr!=null&&lr>3?'b':'d'}">${lr==null?'–':lr+'%'}</td></tr>`;
+      <td>${p.ms||'<span class="d">–</span>'}</td>
+      <td class="${p.msOk?'g':'d'}">${p.ms?p.msOk:'–'}</td>
+      <td class="${mr==null?'d':''}">${mr==null?'–':mr+'%'}</td></tr>`;
     if(on){
       const det=p.asList.length?p.asList.sort((a,b)=>a.date<b.date?-1:1).map(a=>`<div class="r"><span>${esc(a.date.slice(5).replace('-','/'))} <b>${esc(a.cat)}</b> · ${esc(a.addr)}</span><span class="d">시공 ${esc(a.orig.slice(5).replace('-','/'))}</span></div>`).join(''):'<div class="d">이 기간 작업에서 난 AS 없음</div>';
       const loss=(p.lossN||p.asLoss)?`<div class="r"><span>로스 ${p.net>0?'+':''}${p.net}장 = 판매 ${p.used}장 기준${p.asLoss?` · 시공하자 AS 무상 ${p.asLoss}장 포함`:''}</span><span class="d">입출고 탭 직원별 기록과 동일</span></div>`:'';
-      rowsH+=`<tr class="det"><td colspan="7">${det}${loss}</td></tr>`;
+      const msr=p.msList.slice().sort((a,b)=>a.date<b.date?-1:1).map(a=>`<div class="r"><span>${esc(a.date.slice(5).replace('-','/'))} <b>실측</b> · ${esc(a.addr)}</span><span class="${a.ok?'g':'d'}">${a.ok?'시공 '+esc(a.ok.slice(5).replace('-','/')):'예약 없음'}</span></div>`).join('');
+      rowsH+=`<tr class="det"><td colspan="9">${det}${loss}${msr}</td></tr>`;
     }
   });
-  const foot=['AS는 제품하자·시공하자·기타 모두 포함(유상수리만 제외) · 로스 숫자는 입출고 기록이 쌓이면 표시됨'];
-  v.innerHTML=head+`<table><thead><tr><th>이름</th><th>작업</th><th>AS</th><th>AS율</th><th>판매</th><th>로스</th><th>로스율</th></tr></thead><tbody>${rowsH||'<tr><td colspan="7" class="st-msg">표시할 직원이 없어요</td></tr>'}</tbody></table><div class="st-foot">${foot.map(esc).join('<br>')}</div>`;
+  const foot=['AS는 제품하자·시공하자·기타 모두 포함(유상수리만 제외) · 로스 숫자는 입출고 기록이 쌓이면 표시됨 · 실측 성공 = 실측 뒤 시공 예약이 잡힌 건'];
+  v.innerHTML=head+`<table><thead><tr><th>이름</th><th>작업</th><th>AS</th><th>AS율</th><th>판매</th><th>로스</th><th>실측</th><th>성공</th><th>성공률</th></tr></thead><tbody>${rowsH||'<tr><td colspan="9" class="st-msg">표시할 직원이 없어요</td></tr>'}</tbody></table><div class="st-foot">${foot.map(esc).join('<br>')}</div>`;
 }
 function refresh(force){
   if(force){hist=null;statsAt=0;empAt=0}

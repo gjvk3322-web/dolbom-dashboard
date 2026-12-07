@@ -26,7 +26,8 @@ if(!X||!X.util||!X.records){console.warn('[iocycle] iolog.js v27+ 필요');retur
 const U=X.util,PRODUCTS=X.PRODUCTS,PART=X.PART,RK=X.RK,RN=X.RN;
 const $=id=>document.getElementById(id),esc=U.esc;
 const NODE=(X.beta?'io_cycle_beta/':'io_cycle/')+RK;
-const CY_VER='2026.10.28a';
+const CY_VER='2026.12.07a';
+const GONE=['상우','승현']; // 퇴사자 — 직원별 로스 기록 칩에서 뺌 (기록 자체는 그대로, 2026-12-07)
 const CY_START=(X.cyStart&&/^\d{4}-\d{2}-\d{2}$/.test(String(X.cyStart)))?String(X.cyStart):'2026-10-05'; // 입출고 시작일 (2026-10-06 초기화 기준일) — 이 날 전 작업일은 기록도 시공도 안 봄 (경고·장부·카드 전부). 테스트는 __io.cyStart로 바꿈
 const NP=p=>U.normPlate(p)||'_';
 const nn=v=>{const x=Number(v);return Number.isFinite(x)?x:0};
@@ -582,7 +583,8 @@ function peopleSection(ym){
   if(due)snapBuild();else loadRecs(S?(S.openFrom||addDays(S.cutoff,1)):CY_START); // 저장할 때가 됐으면 전체를, 아니면 저장본 이후만
   const loading=SNAP===undefined||!!MLOAD.all||!MREC.from;
   const {L,asLoading,asNoPrev}=loading?{L:{},asLoading:false,asNoPrev:0}:ledgerAll();
-  const names=emps().slice();Object.keys(L).forEach(n=>{if(names.indexOf(n)<0)names.push(n)});
+  let names=emps().slice();Object.keys(L).forEach(n=>{if(names.indexOf(n)<0)names.push(n)});
+  names=names.filter(n=>GONE.indexOf(n)<0);
   if(!names.length)return '';
   if(PSEL&&names.indexOf(PSEL)<0)PSEL='';
   const chips=loading?'':names.map(n=>{const P=personSum(L[n]);const v=P.net;return `<span class="cy-chip${PSEL===n?' on':''}" onclick="ioCycle.person('${esc(n)}')">${esc(n)}<b class="${v<0?'bad':v>0?'ok':'dim'}">${L[n]?(v>0?'+':'')+v:'–'}</b></span>`}).join('');
