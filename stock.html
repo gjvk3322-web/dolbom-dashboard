@@ -1536,8 +1536,10 @@ let delIdCounter=0;
 let orderInputs={};  // 발주서 입력 데이터 유지용
 let orderMonth=new Date().getMonth()+1;  // 발주서 월
 let orderYear=new Date().getFullYear();
-const ORDER_CL={'모던':'#9ca3af','마블':'#3b82f6','코튼':'#22c55e','베이지':'#d4a574'};
-const ORDER_COLORS={'500':['마블','모던','코튼'],'1000_22':['모던','베이지'],'1000_17':['모던','베이지']};
+const ORDER_CL={'모던':'#9ca3af','마블':'#3b82f6','코튼':'#22c55e','베이지':'#d4a574','PU화이트':'#0ea5e9','애견매트':'#f97316'};
+// 발주서 양식 색상 (2026-12-07: 500 마블·코튼 발주 중단 → 제거 / 1000 22T PU화이트 · 1000 17T 애견매트 추가)
+// ※ 발주서 전용 목록 — 재고조사·입고·종합 탭은 위쪽 PR.colors 를 씀
+const ORDER_COLORS={'500':['모던'],'1000_22':['모던','베이지','PU화이트'],'1000_17':['모던','베이지','애견매트']};
 const ORDER_SHAPES={'500':['센터','사이드','코너','10T'],'1000_22':['센터','사이드','코너','10T'],'1000_17':['센터','사이드','코너']};
 
 // 현재 편집 중인 발주서 임시저장 키 (새로고침/탭이동 대비 · 월 무관 1개)
@@ -2015,7 +2017,7 @@ function renderOrder(){
   });
   h+=`</div>`;
 
-  // 제품별 행 (코튼 제외)
+  // 제품별 행 (ORDER_COLORS 기준)
   const palletLabel={};Object.keys(BPP).forEach(k=>palletLabel[k]=BPP[k]+'박스 기준');
   const allRows=[];
   PR.forEach(p=>{
