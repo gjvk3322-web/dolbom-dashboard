@@ -46,6 +46,14 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text
 .reward-header{text-align:center;padding:20px 16px 8px;}
 .reward-amount{font-size:32px;font-weight:800;color:var(--primary);}
 .reward-max{font-size:13px;color:var(--text3);margin-top:2px;}
+.rw-split{display:flex;gap:8px;margin-bottom:8px}
+.rw-box{flex:1;min-width:0;border-radius:12px;padding:10px 8px;background:#f8f9fa}
+.rw-box.coupon{background:rgba(245,159,0,.1)}
+.rw-box small{display:block;font-size:11.5px;font-weight:700;color:var(--text2);margin-bottom:2px}
+.rw-box.coupon small{color:var(--orange)}
+.rw-box b{display:block;font-size:22px;font-weight:800;color:var(--primary)}
+.rw-box.coupon b{color:var(--orange)}
+.cs-st.coupon{color:var(--orange)}
 .progress-wrap{margin:12px 16px 4px;background:#e9ecef;border-radius:10px;height:10px;overflow:hidden;}
 .progress-bar{height:100%;background:linear-gradient(90deg,var(--primary),var(--orange));border-radius:10px;transition:width .5s ease;}
 .progress-label{text-align:right;margin:4px 20px 12px;font-size:11px;color:var(--text3);font-weight:600;}
@@ -390,11 +398,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <div id="topSummary">
     <div class="reward-header">
-      <div class="reward-amount" id="rewardTotal">0원</div>
+      <div class="rw-split"><div class="rw-box coupon"><small>시공 당일 할인</small><b id="couponTotal">0원</b></div><div class="rw-box"><small>캐시백 (계좌 입금)</small><b id="rewardTotal">0원</b></div></div>
       <div class="reward-max" id="rewardMax">최대 17만원 캐시백</div>
     </div>
     <div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
-    <div class="progress-label" id="progressLabel">0 / 170,000원</div>
+    <div class="progress-label" id="progressLabel">캐시백 0 / 120,000원</div>
     <div class="paid-info" id="paidInfo">
       <div class="row"><span class="label">지급완료</span><span class="value green" id="paidAmount">0원</span></div>
       <div class="row"><span class="label">신청 가능</span><span class="value primary" id="remainAmount">0원</span></div>
@@ -807,6 +815,16 @@ function applyPlan(d){
   rvGates=(p===2&&d&&d.gates&&typeof d.gates==='object')?d.gates:{};
 }
 function rewardOf(m){return Number(rvRewards[m.id])||0;}
+// 2026-12-07: 계약후기 쿠폰은 계좌 입금이 아니라 시공 당일 현장 할인 → 화면의 캐시백 금액(합계·신청 가능·받기 버튼)에서 분리해 따로 보여줌.
+//  서버로 보내는 신청 값(totalEarned 등)은 예전 그대로(계약후기 포함) — 서버·지급 도구 계산은 건드리지 않음
+function isCoupon(m){return m.id==='contract';}
+function cashSums(){ // {earned,paid,max}=캐시백(입금)만 · {coupon,couponDone,couponPaid}=계약후기 쿠폰
+  const r={earned:0,paid:0,max:0,coupon:0,couponDone:false,couponPaid:false};
+  MISSIONS.forEach(m=>{const st=missionState[m.id]||{};const v=rewardOf(m);
+    if(isCoupon(m)){r.coupon=v;r.couponDone=!!st.done;r.couponPaid=!!st.paid;return}
+    r.max+=v;if(st.done)r.earned+=v;if(st.paid)r.paid+=v});
+  return r;
+}
 function isActive(m){return rewardOf(m)>0;}   // 이 고객의 보상표에 있는 미션인지
 function missionNo(mIdx){let n=0;for(let i=0;i<=mIdx;i++)if(isActive(MISSIONS[i]))n++;return n;} // 화면에 보이는 미션 번호
 // 기간 잠금 상태: '' = 참여 가능 · 'need_day' = 당일 후기 먼저 · 'yyyy-MM-dd' = 그날부터 (최종 확인은 서버가 함)
@@ -1239,19 +1257,21 @@ function gateBoxHTML(m,g){
 function missionCardHTML(mIdx){
   const m=MISSIONS[mIdx];const s=missionState[m.id]||{};const done=s.done;const paid=s.paid;
   const gate=gateOf(m); // 기간 잠금: '' · 'need_day' · 'yyyy-MM-dd'
-  const badgeText=paid?'지급완료':done?'달성':isPaused(m)?'일시중단':gate?'오픈 전':stepLocked(curStep)?'잠김':skipped[m.id]?'건너뜀':'미달성';
+  const cp=isCoupon(m);
+  const badgeText=paid?(cp?'할인 완료':'지급완료'):done?(cp?'쿠폰 확정':'달성'):isPaused(m)?'일시중단':gate?'오픈 전':stepLocked(curStep)?'잠김':skipped[m.id]?'건너뜀':'미달성';
   const badgeCls=(paid||done)?'done':'pending';
   let h='<div class="mission-card"><div class="mission-header" style="cursor:default">'
     +'<div class="mission-icon '+(done?'done':'pending')+'"><span style="font-size:15px;font-weight:800;color:'+(done?'var(--green)':'var(--text3)')+'">'+(done?'✓':missionNo(mIdx))+'</span></div>'
     +'<div class="mission-info"><h4>'+m.title+'</h4>'
     +((m.tag||m.tag2)?('<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">'+(m.tag?'<span style="font-size:10px;font-weight:700;color:var(--orange);background:rgba(245,159,0,.1);padding:2px 6px;border-radius:4px;white-space:nowrap">'+m.tag+'</span>':'')+(m.tag2?'<span style="font-size:10px;font-weight:700;color:var(--green);background:rgba(32,201,151,.12);padding:2px 6px;border-radius:4px;white-space:nowrap">'+m.tag2+'</span>':'')+'</div>'):'')
     +(m.desc?'<div style="font-size:12.5px;color:var(--text2);margin-top:5px;font-weight:500;line-height:1.45">'+m.desc+'</div>':'')
-    +'<div class="reward">+'+rewardOf(m).toLocaleString()+'원</div></div>'
+    +'<div class="reward">'+(cp?'시공 당일 −':'+')+rewardOf(m).toLocaleString()+'원</div></div>'
     +'<span class="mission-badge '+badgeCls+'" '+(paid?'style="background:#e3faf1;color:#20c997"':'')+'>'+badgeText+'</span>'
     +'</div><div class="mission-body open" style="display:block">';
   const locked=stepLocked(curStep);
+  if(cp)h+='<div class="cs-note"><b>계좌 입금이 아니라 시공 당일 현장 할인</b>이에요. 시공팀에게 쿠폰을 주시면 당일 결제 금액에서 바로 빠집니다.</div>';
   if(done){
-    h+='<div style="padding-top:12px"><p style="font-size:13px;color:var(--green);font-weight:600">'+(paid?'지급완료!':'달성 완료!')+' ('+(s.submittedAt?new Date(s.submittedAt).toLocaleDateString('ko'):'')+')</p>'
+    h+='<div style="padding-top:12px"><p style="font-size:13px;color:var(--green);font-weight:600">'+(cp?(paid?'시공 당일 할인 적용 완료':'쿠폰 확정! 시공 당일 할인돼요'):(paid?'지급완료!':'달성 완료!'))+' ('+(s.submittedAt?new Date(s.submittedAt).toLocaleDateString('ko'):'')+')</p>'
       +((s.url&&s.url.toString().indexOf('http')===0)?'<button class="photo-btn" onclick="showPhotoModal(\''+s.url.toString().replace(/'/g,"\\'")+'\')">사진 보기</button>':'')
       +'</div>';
     if(m.sendLink&&!paid)h+='<div class="cs-note">📎 글 <b>링크</b>를 카카오톡 채널로 보내주세요. <a href="'+KAKAO_CH_URL+'" target="_blank" rel="noopener" style="color:var(--primary-dark);font-weight:700;text-decoration:underline;white-space:nowrap">채널 열기 →</a></div>';
@@ -1321,15 +1341,16 @@ function renderStep(){
 
 // ── 상단 요약 (금액/상태) ──
 function updateSummary(){
-  let earned=0;
-  MISSIONS.forEach(m=>{if(missionState[m.id]&&missionState[m.id].done)earned+=rewardOf(m);});
+  const C=cashSums();const earned=C.earned,paidCash=C.paid; // 캐시백(입금)만 — 계약후기 쿠폰은 따로
   document.getElementById('rewardTotal').textContent=earned.toLocaleString()+'원';
+  const ct=document.getElementById('couponTotal');if(ct)ct.textContent=(C.couponDone?C.coupon:0).toLocaleString()+'원';
   const maxR=maxReward(); // 이 고객 보상표 기준 최대 금액 (15만 또는 17만)
-  document.getElementById('progressBar').style.width=(maxR?Math.min(100,Math.round(earned/maxR*100)):0)+'%';
-  document.getElementById('progressLabel').textContent=earned.toLocaleString()+' / '+maxR.toLocaleString()+'원';
-  const rmx=document.getElementById('rewardMax');if(rmx)rmx.textContent='최대 '+(maxR/10000)+'만원 캐시백';
-  const remain=earned-paidTotal;
-  const isPending=payStatus.indexOf('신청완료')>=0;
+  document.getElementById('progressBar').style.width=(C.max?Math.min(100,Math.round(earned/C.max*100)):0)+'%';
+  document.getElementById('progressLabel').textContent='캐시백 '+earned.toLocaleString()+' / '+C.max.toLocaleString()+'원';
+  const rmx=document.getElementById('rewardMax');if(rmx)rmx.textContent='최대 '+(maxR/10000)+'만원 = 당일 할인 '+(C.coupon/10000)+'만 + 캐시백 '+(C.max/10000)+'만';
+  const remain=earned-paidCash;
+  const couponOnly=remain<=0&&paidCash<=0; // 입금받을 캐시백이 없는 상태(계약후기만 올렸거나 아직 아무것도 없음)
+  const isPending=payStatus.indexOf('신청완료')>=0&&!couponOnly; // 계약후기만 올리고 신청한 경우는 입금 대기가 아님
   const isPaid=payStatus.indexOf('지급완료')>=0;
   // 빠른 신청 배너: 설문 완료 + 신청 가능 금액이 있으면 어디서든 노출
   const qc=document.getElementById('quickClaim');
@@ -1347,25 +1368,27 @@ function updateSummary(){
       htb.style.display='block';
     }else htb.style.display='none';
   }
-  if(paidTotal>0||earned>0||isPending){
+  if(paidCash>0||earned>0||isPending||C.couponDone){
     document.getElementById('paidInfo').style.display='block';
     if(isPaid){
-      document.getElementById('paidAmount').textContent=paidTotal.toLocaleString()+'원';
+      document.getElementById('paidAmount').textContent=paidCash.toLocaleString()+'원';
       document.getElementById('paidAmount').style.color='var(--green)';
     }else if(isPending){
-      document.getElementById('paidAmount').textContent=paidTotal.toLocaleString()+'원 (일요일 저녁 입금 예정)';
+      document.getElementById('paidAmount').textContent=paidCash.toLocaleString()+'원 (일요일 저녁 입금 예정)';
       document.getElementById('paidAmount').style.color='var(--orange)';
     }else{
-      document.getElementById('paidAmount').textContent='0원';
+      document.getElementById('paidAmount').textContent=paidCash.toLocaleString()+'원';
+      document.getElementById('paidAmount').style.color='var(--green)';
     }
     document.getElementById('remainAmount').textContent=(remain>0?remain:0).toLocaleString()+'원';
     const sr=document.getElementById('statusRow'),st=document.getElementById('statusText');
-    if(payStatus){
+    if(couponOnly&&C.couponDone){sr.style.display='flex';st.textContent=C.couponPaid?'계약후기 쿠폰 · 시공 당일 할인 완료':'계약후기 쿠폰 확정 · 시공 당일 할인';st.style.color='var(--orange)';}
+    else if(payStatus){
       sr.style.display='flex';
       if(isPaid){st.textContent='지급완료';st.style.color='var(--green)';}
       else if(isPending){st.textContent='신청완료 (일요일 저녁 입금 예정)';st.style.color='var(--orange)';}
-      else{st.textContent=payStatus;st.style.color='var(--text2)';}
-    }
+      else{st.textContent=payStatus.replace(/\s*[\d,]+원/,'');st.style.color='var(--text2)';} // 시트 상태의 금액은 계약후기 쿠폰이 섞여 있어 화면엔 안 보여줌
+    }else sr.style.display='none';
   }
 }
 
@@ -1394,6 +1417,7 @@ function renderClaimSummary(){
     if(!isActive(m))return; // 이 고객의 보상표에 없는 미션
     const s=missionState[m.id]||{};
     let st,cls;
+    if(isCoupon(m)){st=s.paid?'할인 완료':s.done?'시공 당일 할인':'미달성';cls=s.paid?'paid':s.done?'coupon':'no';rows+='<div class="cs-row"><span class="cs-name">'+m.title+'</span><span class="cs-st '+cls+'">'+st+'</span></div>';return;}
     if(s.paid){st='지급완료';cls='paid';}
     else if(s.done){st='+'+rewardOf(m).toLocaleString()+'원';cls='done';}
     else if(isPaused(m))return;
@@ -1409,10 +1433,9 @@ function renderClaimSummary(){
 
 // ── 캐시백 버튼/보류 배너 ──
 function updateCashbackBtn(){
-  let earned=0;
-  MISSIONS.forEach(m=>{if(missionState[m.id]&&missionState[m.id].done)earned+=rewardOf(m);});
-  const remain=earned-paidTotal;
-  const isPending=payStatus.indexOf('신청완료')>=0;
+  const C=cashSums();const earned=C.earned,paidCash=C.paid; // 캐시백(입금)만
+  const remain=earned-paidCash;
+  const isPending=payStatus.indexOf('신청완료')>=0&&!(remain<=0&&paidCash<=0);
   const isPaid=payStatus.indexOf('지급완료')>=0;
   const btn=document.getElementById('cashbackBtn');
   const hb=document.getElementById('holdBanner');
@@ -1430,9 +1453,9 @@ function updateCashbackBtn(){
   hb.style.display='none';
   if(isPending&&remain<=0){btn.disabled=true;btn.textContent='캐시백 신청 완료 (일요일 저녁 입금)';}
   else if(remain>0){btn.disabled=false;btn.textContent='캐시백 '+remain.toLocaleString()+'원 받기';}
-  else if(earned>0&&isPaid){btn.disabled=true;btn.textContent='지급 완료 ('+paidTotal.toLocaleString()+'원)';}
+  else if(earned>0&&isPaid){btn.disabled=true;btn.textContent='지급 완료 ('+paidCash.toLocaleString()+'원)';}
   else if(earned>0){btn.disabled=true;btn.textContent='캐시백 신청 완료 (일요일 저녁 입금)';}
-  else{btn.disabled=true;btn.textContent='미션을 달성하면 캐시백을 받을 수 있어요';}
+  else{btn.disabled=true;btn.textContent=C.couponDone?'후기 미션을 달성하면 캐시백을 받을 수 있어요':'미션을 달성하면 캐시백을 받을 수 있어요';}
 }
 
 // ── 설문 스텝 (한 화면 한 질문 위저드) ──
@@ -1690,7 +1713,7 @@ async function submitMission(mIdx,isReup){
       showToast('사진이 교체됐어요');
       renderStep();
     }else{
-      fireConfetti();showToast(m.title+' 달성! +'+rewardOf(m).toLocaleString()+'원');
+      fireConfetti();showToast(isCoupon(m)?'계약후기 쿠폰 확정! 시공 당일 −'+rewardOf(m).toLocaleString()+'원':m.title+' 달성! +'+rewardOf(m).toLocaleString()+'원');
       if(m.sendLink)renderStep(); // 글 링크 전달 안내를 보여주기 위해 자동으로 넘기지 않음
       else setTimeout(gotoNext,1200);
     }
@@ -1706,7 +1729,8 @@ async function requestCashback(){
   const bank=document.getElementById('accBank').value,name=document.getElementById('accName').value.trim(),num=document.getElementById('accNum').value.trim();
   if(!bank||!name||!num){showToast('계좌 정보를 모두 입력해 주세요');return;}
   let earned=0;MISSIONS.forEach(m=>{if(missionState[m.id]&&missionState[m.id].done)earned+=rewardOf(m);});
-  const reqAmt=earned-paidTotal;if(reqAmt<=0){showToast('신청 가능한 캐시백이 없습니다');return;}
+  const reqAmt=earned-paidTotal; // 서버로 보내는 값은 예전 그대로(계약후기 포함)
+  const _C=cashSums();const cashAmt=_C.earned-_C.paid;if(cashAmt<=0){showToast('신청 가능한 캐시백이 없습니다');return;}
   const btn=document.getElementById('cashbackBtn');btn.disabled=true;btn.textContent='신청 중...';
   try{
     const cbRes=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain'},
@@ -1717,7 +1741,7 @@ async function requestCashback(){
       showToast('신청 가능한 캐시백이 확인되지 않아요. 잠시 후 다시 확인해 주세요');
       await syncFromServer();renderStep();return;
     }
-    document.getElementById('successAmt').textContent=reqAmt.toLocaleString()+'원';
+    document.getElementById('successAmt').textContent=cashAmt.toLocaleString()+'원';
     document.getElementById('successNote').innerHTML='<b>'+nextPayoutDate()+' 저녁 6~10시</b> 사이 순차적으로 입금됩니다.<br>감사합니다!';
     document.getElementById('successOverlay').classList.add('show');
     // ═══ 네이버 광고 전환 추적 (lead) - 검수 통과용 ═══
