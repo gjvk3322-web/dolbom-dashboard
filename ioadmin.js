@@ -227,8 +227,10 @@ function reconDay(plate,date,mine){ // 하루 대조 — iolog.js dayRecon과 �
   const out=qtyOf(mine,'out'),inn=qtyOf(mine,'in');const hasIn=mine.some(x=>x.type==='in');const by={};const add=(k,f,n)=>{(by[k]=by[k]||{out:0,inn:0,sold:0})[f]+=n};
   mine.forEach(x=>x.items.forEach(it=>add(it.product||'?',x.type==='in'?'inn':'out',(nn(it.total)||0)+(nn(it.tQty)||0))));
   let unknown=false;jb.list.forEach(j=>{if(j.prod)add(j.prod,'sold',j.q);else unknown=true});
-  const byProd=Object.keys(by).map(k=>({k,diff:by[k].out-by[k].inn-by[k].sold})).filter(z=>z.diff!==0);
-  const diff=out-inn-jb.sold;let st;
+  const EX=X.lossEx||(()=>false); // 2026-12-08: 500매트는 로스(차이)에서 제외
+  const exd=Object.keys(by).filter(EX).reduce((a,k)=>a+by[k].out-by[k].inn-by[k].sold,0);
+  const byProd=Object.keys(by).filter(k=>!EX(k)).map(k=>({k,diff:by[k].out-by[k].inn-by[k].sold})).filter(z=>z.diff!==0);
+  const diff=out-inn-jb.sold-exd;let st;
   if(jb.noSold)st='nosold';else if(!mine.length&&!jb.n&&!jb.miss)st='none';else if(jb.miss)st='miss';else if(!out&&(inn||jb.sold))st='noout';else if(!hasIn&&!(out>0&&jb.sold>0&&diff===0))st='beforein'; // 다 써서 남은 게 없으면(출고−사용=0) 입고 기록 없이도 판정
   else if(diff===0)st=(!unknown&&byProd.length)?'prod':'ok';else st=diff>0?'loss':'carstock';
   return {out,inn,sold:jb.sold,jobsN:jb.n,miss:jb.miss,diff,st,byProd,list:jb.list,decided:st==='ok'||st==='prod'||st==='loss'||st==='carstock'};

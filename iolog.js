@@ -87,7 +87,7 @@
    v18 (2026-09-20f) 제출하면 그 기록이 들어간 날짜의 카드로 화면이 따라감 — 15시 이후 출고는 다음 영업일 카드에 들어가서, 오늘 카드만 보면 '출고가 안 된 것'처럼 보이던 문제 */
 (function(){
 'use strict';
-const IO_VER='2026.12.07a';
+const IO_VER='2026.12.08a';
 const IO_BETA=/\/beta\//.test(location.pathname); // 🧪 베타: my.dolbommat.com/beta/… 에서 열면 Firebase는 *_beta 노드, 시트·드라이브 전송 없음, 대기함도 분리 — 실데이터 안 건드림
 const RK=/scheduler-gg/i.test(location.pathname)?'gg':'bs';
 const RN=RK==='gg'?'경기':'부산';
@@ -832,8 +832,8 @@ function jobsOf(plate,fromDate,toDate){ // 스케줄(J)에서 이 차량의 시�
     const t=String(j.time||'').trim();if(t==='실측')return;
     if(/^(오전|오후)?\s*예약\s*[xX✕×](\s|$)/.test(String(j.addr||'').trim()))return;
     if(j.sold==null){o.noSold=true;return} // 스케줄러가 판매갯수를 안 넘기는 구버전
-    const q=+j.sold||0;
-    if(q>0){o.sold+=q;o.n++;o.list.push({date:j.date,addr:String(j.addr||'').replace(/\(.*?\)/g,'').trim().slice(0,16),q,prod:prodKeyOfCode(j.mat&&j.mat[0]&&j.mat[0].t)})}
+    const parts=jobParts(j);const q=parts.reduce((a,x)=>a+x.q,0); // 2026-12-08: 제품별 판매 (본 제품 + 시공보고 추가제품)
+    if(q>0){o.sold+=q;o.n++;const ad=String(j.addr||'').replace(/\(.*?\)/g,'').trim().slice(0,16);parts.forEach(x=>o.list.push({date:j.date,addr:ad,q:x.q,prod:x.k}))}
     else if(t!=='AS'&&j.sasu&&!j.reported)o.miss++; // 2026-10-28: 0장으로 보고된 건은 미입력 아님
   });
   return o;
@@ -850,6 +850,18 @@ function prodKeyOfCode(code){ // 스케줄 제품 칸('모던1m22','베이지1m1
   if(/1m\s*17|1000\D*17|17t/i.test(s))return '1M 17T '+col;
   return '500 '+col;
 }
+// 2026-12-08: 그 시공의 판매를 제품별로 [{k,q}]
+//  · 본 제품 = 시공보고 색상(시트 U열, 판매갯수가 있을 때) → 못 알아보면 스케줄 제품 칸. 현장에서 제품이 바뀌어도 실제 판 제품으로 잡힘
+//  · 추가제품 = 한 집에 두 제품을 판 경우(예: 1M 22T 34장 + 500 마블 35장). 시공보고서 '추가제품' 칸 → 특이사항 맨 앞 "[추가 마블50 35장]" → 스케줄러 parseCSV가 j.extra로 읽음
+function jobParts(j){
+  const out=[];if(!j)return out;
+  const q=+j.sold||0;
+  if(q>0)out.push({k:prodKeyOfCode(j.color)||prodKeyOfCode(j.mat&&j.mat[0]&&j.mat[0].t),q});
+  (Array.isArray(j.extra)?j.extra:[]).forEach(x=>{const n=x?(+x.q||0):0;if(n>0)out.push({k:prodKeyOfCode(x.t),q:n})});
+  return out;
+}
+function soldAll(j){return jobParts(j).reduce((a,x)=>a+x.q,0)} // 그 시공의 판매 장수 합계 (추가제품 포함)
+const LOSS_EX=k=>/^500 /.test(String(k||'')); // 2026-12-08 대장 결정: 500매트는 로스에서 제외 (단종 예정) — 출고·반납·판매 장수는 그대로 보이고 로스 계산에서만 뺌
 function myPlate(){const v=localStorage.getItem('io_last_vehicle')||'';return Object.keys(vehicles()).includes(v)?v:''}
 function dayRecon(plate,date){ // 그날 이 차량: 출고 − 입고 − 시공보고 판매갯수 = 차이 (0이면 판 만큼 빼고 다 가져온 것). 제품별로도 계산
   const np=normPlate(plate);const {all}=allRecords();
@@ -1366,8 +1378,8 @@ function formJobs(){ // v28/v36: 출고 = 작업일(F.wdate)에 이 차가 갈 �
   let list=null;try{if(window.ioCycle&&ioCycle.schedJobs)list=ioCycle.schedJobs(F.vehicle,d)}catch(e){list=null}
   if(list){
     if(!list.length)return R;
-    const sold=list.reduce((a,j)=>a+(+j.sold||0),0);
-    const lab=j=>{const q=+j.sold||0;if(q>0)return q+'장';if(/^AS$/i.test(String(j.time||'')))return 'AS';if(j.date>kstDate(0))return '예정';if(j.reported)return '0장';return String(j.sasu||'').trim()?'미입력':'—'};
+    const sold=list.reduce((a,j)=>a+soldAll(j),0);
+    const lab=j=>{const q=soldAll(j);if(q>0)return q+'장';if(/^AS$/i.test(String(j.time||'')))return 'AS';if(j.date>kstDate(0))return '예정';if(j.reported)return '0장';return String(j.sasu||'').trim()?'미입력':'—'};
     R.label='현장 '+list.length+'곳';
     R.html=`<div class="iog-jobs">${list.map(j=>jobRowHTML(j,esc(lab(j)),lab(j)==='미입력'?'miss':'')).join('')}<div class="sum"><span>판매</span><span>${sold}장</span></div>${carryLine}</div>`;return R;
   }
@@ -1680,7 +1692,7 @@ function adminAutoOpen(){
   ioShow();
 }
 // ioadmin.js가 같은 제품 정의·박스 환산 기준·날짜 헬퍼를 그대로 쓰도록 내보냄 (값을 따로 복사해 두지 않기 위해)
-window.__io={ver:IO_VER,beta:IO_BETA,RK,RN,PRODUCTS,PART,TYPE,LATE_MIN,vehicles,employees,admin,board:loadBoard,jobsOf,jobs,assignOf,crewOf,vehicleOf,records:allRecords,prodKeyOfCode,partnerOf,view:ioView,toast:ioToast,canVoid,reasonOf,outbox:outboxInfo,myPlate,
+window.__io={ver:IO_VER,beta:IO_BETA,RK,RN,PRODUCTS,PART,TYPE,LATE_MIN,vehicles,employees,admin,board:loadBoard,jobsOf,jobs,assignOf,crewOf,vehicleOf,records:allRecords,prodKeyOfCode,jobParts,soldAll,lossEx:LOSS_EX,partnerOf,view:ioView,toast:ioToast,canVoid,reasonOf,outbox:outboxInfo,myPlate,
   util:{esc,num,kstDate,kstDT,addDays,fmtD,fmtMD,hm,dowOf,normPlate,thumbUrl,viewUrl}};
 
 /* ---------- 시작 ---------- */

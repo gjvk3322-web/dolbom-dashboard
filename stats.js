@@ -13,7 +13,7 @@
    ■ 로드: scheduler.html·scheduler-gg.html에서 guide.js 다음에 <script src="./stats.js?v=…"> — gShow(프로세스 탭 열기)를 감싸서 동작. */
 (function(){
 'use strict';
-const ST_VER='2026.12.07a';
+const ST_VER='2026.12.08a';
 const ST_START='2026-11-01';
 const RK=/scheduler-gg/i.test(location.pathname)?'gg':'bs';
 const CACHE_MS=10*60*1000;
@@ -180,7 +180,7 @@ function render(){
       rowsH+=`<tr class="det"><td colspan="9">${det}${loss}${msr}</td></tr>`;
     }
   });
-  const foot=['AS는 제품하자·시공하자·기타 모두 포함(유상수리만 제외) · 로스 숫자는 입출고 기록이 쌓이면 표시됨 · 실측 성공 = 실측 뒤 시공 예약이 잡힌 건'];
+  const foot=['AS는 제품하자·시공하자·기타 모두 포함(유상수리만 제외) · 로스 숫자는 입출고 기록이 쌓이면 표시됨(판매·로스는 500매트 제외) · 실측 성공 = 실측 뒤 시공 예약이 잡힌 건'];
   v.innerHTML=head+`<table><thead><tr><th>이름</th><th>작업</th><th>AS</th><th>AS율</th><th>판매</th><th>로스</th><th>실측</th><th>성공</th><th>성공률</th></tr></thead><tbody>${rowsH||'<tr><td colspan="9" class="st-msg">표시할 직원이 없어요</td></tr>'}</tbody></table><div class="st-foot">${foot.map(esc).join('<br>')}</div>`;
 }
 function refresh(force){

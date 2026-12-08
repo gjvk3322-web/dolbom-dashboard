@@ -324,7 +324,7 @@ localStorage.setItem('dolbom_region','gg');
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script>
 // ===== Config =====
-const VER='2026.12.07.130';
+const VER='2026.12.08.131';
 const FB_URL='https://dolbom-schedule-default-rtdb.asia-southeast1.firebasedatabase.app';
 const SHEET_ID='1dhcmDkkDGe3Bw4jY3vfPcJGq5H-EGhB3mL4BXqgJiBQ';
 const CSV_URL='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&gid=1995986285';
@@ -694,6 +694,9 @@ if(name){
 }
 }}
 
+// 2026-12-08: 시공보고 '추가제품'(한 집에 두 제품을 판 경우) — 시트 특이사항 맨 앞에 "[추가 마블50 35장]" 꼬리표로 저장됨. 입출고 로스 계산(iolog.js jobParts)이 이 값을 제품별 판매로 씀
+function parseExtra(note){const out=[];String(note||'').replace(/\[추가\s+([^\]\s]+)\s+(\d+)\s*장\]/g,(m,t,q)=>{out.push({t,q:parseInt(q)||0});return m});return out}
+function reportExtra(){const c=(document.getElementById('rColor2')||{}).value||'';const q=c?(parseInt((document.getElementById('rQty2')||{}).value)||0):0;return q>0?{color:c,qty:q,unit:PRICE_MAP[c]||0,tag:'[추가 '+c.replace(/\(.*\)$/,'')+' '+q+'장] '}:{color:'',qty:0,unit:0,tag:''}}
 function parseCSV(text){
 const lines=text.split('\n');J=[];const _idSeen={}; // 같은 날·같은 시간대·같은 전화(인테리어 업체 등) 중복 id 방지용
 // 헤더행에서 '접수일' 컬럼 위치 찾기 (열이 밀려도 안전). 없으면 -1
@@ -729,7 +732,7 @@ const csvRow=i; // 시트 기록용 행번호는 별도 보관
 const doff=[]; // 휴무는 OFFS에서 가져옴
 if(OFFS[ds])OFFS[ds].forEach(n=>doff.push(n));
 const _recv=_recvIdx>=0?(r[_recvIdx]||'').trim():'';
-J.push({id,csvRow,time:r[0],category:r[1]||'',addr:r[3]||'',date:ds,phone:r[4]||'',chatUrl:r[18]||'',channelName:r[19]||'',py:r[6]||'',scope:r[7]||'',doff,mat,dist:0,isNew:false,sasu:(r[10]||'').trim(),busasu:(r[11]||'').trim(),vehicle:(r[12]||'').trim(),color:(r[20]||'').trim(),sold:parseInt(String(r[24]||'').replace(/[^0-9]/g,''))||0,reportAt:(r[30]||'').trim(),reported:(String(r[24]||'').trim()!==''||!!(r[30]||'').trim()),receivedAt:_recv})}}
+J.push({id,csvRow,time:r[0],category:r[1]||'',addr:r[3]||'',date:ds,phone:r[4]||'',chatUrl:r[18]||'',channelName:r[19]||'',py:r[6]||'',scope:r[7]||'',doff,mat,dist:0,isNew:false,sasu:(r[10]||'').trim(),busasu:(r[11]||'').trim(),vehicle:(r[12]||'').trim(),color:(r[20]||'').trim(),sold:parseInt(String(r[24]||'').replace(/[^0-9]/g,''))||0,reportAt:(r[30]||'').trim(),reported:(String(r[24]||'').trim()!==''||!!(r[30]||'').trim()),receivedAt:_recv,extra:parseExtra(r[29])})}}
 
 // 시공 CSV(부산/경기) → 접수일 기준 일별 집계. reset=true면 recvDaily 초기화
 // ── 시공 접수 집계 — reservation.html '일별 접수'와 같은 기준 (2026-12-01) ──
@@ -1318,14 +1321,19 @@ if(num>0)el.value=num.toLocaleString();
 }
 
 let rInstallFeeManual=false;
-function checkInstallFee(color,qty){
+function checkInstallFee(color,qty,color2,qty2){
 const feeEl=document.getElementById('rInstallFee');
 const warnEl=document.getElementById('rInstallFeeWarn');
 if(!feeEl||!warnEl)return;
 const is500=color.includes('50(');
 const is1000=color.includes('1m');
 let need=false,label='';
-if(is500&&qty>0&&qty<=99){need=true;label='500매트 99장 이하';}
+if(color2&&qty2>0){ // 2026-12-08 혼합 판매: 500 4장 = 1M 1장으로 환산해 1M 25장 미만이면 시공비 (기존 기준 500 99장 이하·1M 24장 이하와 같은 면적)
+const eq=c=>c.includes('1m')?1:c.includes('50(')?0.25:0;
+const tot=qty*eq(color)+qty2*eq(color2);
+if(tot>0&&tot<25){need=true;label='두 제품 합쳐 1M 기준 25장 미만';}
+}
+else if(is500&&qty>0&&qty<=99){need=true;label='500매트 99장 이하';}
 else if(is1000&&qty>0&&qty<=24){need=true;label='1000매트 24장 이하';}
 if(need){
 const cur=(feeEl.value||'').replace(/[^0-9]/g,'');
@@ -1345,15 +1353,16 @@ function welcomePick(el){if(!el||!el.checked)return;document.querySelectorAll('.
 function calcReport(){
 const color=document.getElementById('rColor').value;
 const qty=parseInt(document.getElementById('rQty').value)||0;
-checkInstallFee(color,qty);
+const ex=reportExtra(); // 추가제품 (혼합 판매)
+checkInstallFee(color,qty,ex.color,ex.qty);
 const checks=document.querySelectorAll('.rDiscount:checked');
 let coupon=0;checks.forEach(c=>coupon+=parseInt(c.value)||0);const extraD=document.getElementById('rExtraDiscountChk')?.checked?parseInt((document.getElementById('rExtraDiscount')?.value||'0').replace(/[^0-9]/g,''))||0:0;coupon+=extraD;
 const gongguVal=document.getElementById('rGonggu').value;
 const isGonggu=gongguVal==='O';
 const isGonggu3=gongguVal==='O3';
 const unitPrice=PRICE_MAP[color]||0;
-let total=qty*unitPrice-coupon;
-if(isGonggu) total=total-(qty*500);
+let total=qty*unitPrice+ex.qty*ex.unit-coupon;
+if(isGonggu) total=total-((qty+ex.qty)*500);
 if(isGonggu3) total=total-Math.round(total*0.03);
 const installFee=document.getElementById('rInstallFee').value;
 const fee=(installFee&&installFee!=='X'&&installFee!=='x')?parseInt(installFee.replace(/[^0-9]/g,''))||0:0;
@@ -1406,6 +1415,7 @@ const html=`
 <span style="${lE}">14. 할인적용</span><div id="rDiscountWrap" style="display:flex;gap:4px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:3px;${eS};cursor:pointer;padding:6px 8px;font-size:10px;white-space:nowrap"><input type="checkbox" class="rDiscount" value="30000" data-name="웰컴3만" onchange="welcomePick(this);calcReport()">웰컴3만</label><label style="display:flex;align-items:center;gap:3px;${eS};cursor:pointer;padding:6px 8px;font-size:10px;white-space:nowrap"><input type="checkbox" class="rDiscount" value="50000" data-name="웰컴5만" onchange="welcomePick(this);calcReport()">웰컴5만</label><label style="display:flex;align-items:center;gap:3px;${eS};cursor:pointer;padding:6px 8px;font-size:10px;white-space:nowrap"><input type="checkbox" class="rDiscount" value="20000" data-name="지인2만" onchange="calcReport()">지인2만</label><label style="display:flex;align-items:center;gap:3px;${eS};cursor:pointer;padding:6px 8px;font-size:10px;white-space:nowrap"><input type="checkbox" class="rDiscount" value="10000" data-name="인스타1만" onchange="calcReport()">인스타1만</label><label style="display:flex;align-items:center;gap:3px;${eS};cursor:pointer;padding:6px 8px;font-size:10px;white-space:nowrap"><input type="checkbox" class="rDiscount" value="10000" data-name="단톡1만" onchange="calcReport()">단톡1만</label><label style="display:flex;align-items:center;gap:3px;${eS};cursor:pointer;padding:6px 8px;font-size:10px;white-space:nowrap"><input type="checkbox" class="rDiscount" value="50000" data-name="베페5만" onchange="calcReport()">베페5만</label><label style="display:flex;align-items:center;gap:3px;${eS};cursor:pointer;padding:6px 8px;font-size:10px;white-space:nowrap"><input type="checkbox" id="rExtraDiscountChk" onchange="document.getElementById('rExtraDiscount').style.display=this.checked?'block':'none';if(!this.checked){document.getElementById('rExtraDiscount').value='';};calcReport()">추가할인</label><input id="rExtraDiscount" type="text" inputmode="numeric" placeholder="금액 입력" style="display:none;${eS};width:90px;font-size:10px" oninput="formatFee(this);calcReport()"></div>
 <span style="${lE}">15. 결제방법</span><select id="rPay" style="${eS}"><option>온누리상품권</option><option>카드</option><option>현금</option><option>계좌이체</option><option>복합</option></select>
 <span style="${lE}">16. 판매갯수</span><input id="rQty" value="${j.mat.length?j.mat[0].q:''}" type="number" style="${eS}" oninput="calcReport()">
+<span style="${lE}">＋ 추가제품</span><div style="display:flex;gap:4px;align-items:center;min-width:0"><select id="rColor2" style="${eS};flex:1;min-width:0" onchange="calcReport()"><option value="">없음 (한 제품만)</option>${colorOpts.filter(c=>c!=='미정').map(c=>c==='---'?'<option disabled>──────────</option>':`<option>${c}</option>`).join('')}</select><input id="rQty2" type="number" inputmode="numeric" placeholder="장수" style="${eS};width:64px;flex-shrink:0" oninput="calcReport()"></div>
 <span style="${lG}">17. 판매비용</span><input id="rPrice" value="0원" style="${autoS}" readonly>
 <span style="${lE}">18. 결제금액</span><input id="rPaid" inputmode="numeric" style="${eS}" oninput="formatFee(this);calcReport()" placeholder="실제 받은 금액">
 <span style="${lG}">19. 미결제금액</span><input id="rUnpaid" value="0원" style="${autoS}" readonly>
@@ -1431,6 +1441,7 @@ if(d.gonggu){const sel=document.getElementById('rGonggu');for(let i=0;i<sel.opti
 if(d.couponNames&&d.couponNames!=='없음'){const names=d.couponNames.split('+');document.querySelectorAll('.rDiscount').forEach(c=>{if(names.includes(c.dataset.name))c.checked=true;});const extraMatch=names.find(n=>n.startsWith('추가'));if(extraMatch){document.getElementById('rExtraDiscountChk').checked=true;document.getElementById('rExtraDiscount').style.display='block';document.getElementById('rExtraDiscount').value=extraMatch.replace('추가','');}}
 if(d.pay){const sel=document.getElementById('rPay');for(let i=0;i<sel.options.length;i++){if(sel.options[i].value===d.pay)sel.selectedIndex=i;}}
 if(d.qty)document.getElementById('rQty').value=d.qty;
+if(d.color2&&d.qty2){const sel=document.getElementById('rColor2');const tc=normColor(d.color2);for(let i=0;i<sel.options.length;i++){if(sel.options[i].value===tc)sel.selectedIndex=i;}document.getElementById('rQty2').value=d.qty2;}
 if(d.paid)document.getElementById('rPaid').value=d.paid;
 if(d.receipt){const sel=document.getElementById('rReceipt');for(let i=0;i<sel.options.length;i++){if(sel.options[i].value===d.receipt)sel.selectedIndex=i;}}
 if(d.note)document.getElementById('rNote').value=d.note;
@@ -1445,13 +1456,13 @@ const discountChecks=document.querySelectorAll('.rDiscount:checked');
 let discountStr=discountChecks.length?Array.from(discountChecks).map(x=>x.dataset.name).join('+'):'없음';
 let discountTotal=Array.from(discountChecks).reduce((s,c)=>s+(parseInt(c.value)||0),0);
 const _ed3=document.getElementById('rExtraDiscountChk')?.checked?parseInt((document.getElementById('rExtraDiscount')?.value||'0').replace(/[^0-9]/g,''))||0:0;if(_ed3>0){discountStr+=(discountStr==='없음'?'':'+')+('추가'+_ed3.toLocaleString());discountTotal+=_ed3;}
-const reportData={date:g('rDate'),ref:g('rRef'),team:g('rTeam'),region:g('rRegion'),apt:g('rApt'),unit:g('rUnit'),phone:g('rPhone'),py:g('rPy'),color:g('rColor'),scope:g('rScope'),isNew:g('rNew'),installFee:g('rInstallFee'),gonggu:g('rGonggu'),coupon:discountTotal.toString(),couponNames:discountStr,pay:g('rPay'),qty:parseInt(g('rQty'))||0,price:g('rPrice'),paid:g('rPaid'),unpaid:g('rUnpaid'),receipt:g('rReceipt'),note:g('rNote'),submittedAt:new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})};
+const reportData={date:g('rDate'),ref:g('rRef'),team:g('rTeam'),region:g('rRegion'),apt:g('rApt'),unit:g('rUnit'),phone:g('rPhone'),py:g('rPy'),color:g('rColor'),scope:g('rScope'),isNew:g('rNew'),installFee:g('rInstallFee'),gonggu:g('rGonggu'),coupon:discountTotal.toString(),couponNames:discountStr,pay:g('rPay'),qty:parseInt(g('rQty'))||0,color2:reportExtra().color,qty2:reportExtra().qty,price:g('rPrice'),paid:g('rPaid'),unpaid:g('rUnpaid'),receipt:g('rReceipt'),note:g('rNote'),submittedAt:new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})};
 if(typeof reportJobId!=='undefined'&&reportJobId){
   fbSave('reports/'+reportJobId,reportData);
   if(typeof SHEET_REPORT_URL!=='undefined'&&SHEET_REPORT_URL){
     const _rjob=J.find(jj=>jj.id===reportJobId)||{};
     const sheetRow=(_rjob.csvRow||0)+1;
-    fetch(SHEET_REPORT_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'reportToSchedule',scheduleTeam:'경기',row:sheetRow,date:_rjob.date||'',address:_rjob.addr||'',...reportData,time:_rjob.time||'',schedPhone:_rjob.phone||'',jobId:reportJobId})}).then(r=>r.text()).then(t=>{t=String(t||'').trim();if(t&&t!=='ok')showCustomerToast('⚠️ 시트에 기록 안 됨 — '+({'row mismatch':'이 집 줄을 못 찾음','empty row':'빈 줄','no row':'행 번호 없음'}[t]||t)+' (당번에게 알려 주세요)')}).catch(()=>{}); // 2026-10-09: 시간대·시트 연락처 동봉(서버가 전화로 줄 찾음) + 응답 확인
+    fetch(SHEET_REPORT_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'reportToSchedule',scheduleTeam:'경기',row:sheetRow,date:_rjob.date||'',address:_rjob.addr||'',...reportData,note:reportExtra().tag+reportData.note,time:_rjob.time||'',schedPhone:_rjob.phone||'',jobId:reportJobId})}).then(r=>r.text()).then(t=>{t=String(t||'').trim();if(t&&t!=='ok')showCustomerToast('⚠️ 시트에 기록 안 됨 — '+({'row mismatch':'이 집 줄을 못 찾음','empty row':'빈 줄','no row':'행 번호 없음'}[t]||t)+' (당번에게 알려 주세요)')}).catch(()=>{}); // 2026-10-09: 시간대·시트 연락처 동봉(서버가 전화로 줄 찾음) + 응답 확인
   }
 }
 showCustomerToast('✅ 시공보고서 저장 완료!');
@@ -1477,12 +1488,14 @@ let calcLines=[];
 const baseTotal=qty*unitPrice;
 const displayColor=color.replace(/\(\d+\)$/,'');
 calcLines.push(`${displayColor} ${unitPrice.toLocaleString()}원 × ${qty}장 = ${baseTotal.toLocaleString()}원`);
+const ex=reportExtra();const base2=ex.qty*ex.unit; // 추가제품 (혼합 판매)
+if(ex.qty>0)calcLines.push(`${ex.color.replace(/\(\d+\)$/,'')} ${ex.unit.toLocaleString()}원 × ${ex.qty}장 = ${base2.toLocaleString()}원`);
 if(couponVal>0){
 calcLines.push(`할인적용(${couponNames.join('+')}) -${couponVal.toLocaleString()}원`);
 }
-let afterCoupon=baseTotal-couponVal;
+let afterCoupon=baseTotal+base2-couponVal;
 if(isGonggu){
-const discount=qty*500;
+const discount=(qty+ex.qty)*500;
 calcLines.push(`공동구매 장당 500원 할인 -${discount.toLocaleString()}원`);
 afterCoupon=afterCoupon-discount;
 }
@@ -1575,20 +1588,20 @@ const txt=`📋 시공보고서
 18. 결제금액 : ${g('rPaid')}
 19. 미결제금액 : ${g('rUnpaid')}
 20. 현금영수증 : ${g('rReceipt')}
-21. 특이사항 : ${g('rNote')}`;
+21. 특이사항 : ${reportExtra().tag}${g('rNote')}`;
 
 const discountChecks=document.querySelectorAll('.rDiscount:checked');
 let discountStr=discountChecks.length?Array.from(discountChecks).map(x=>x.dataset.name).join('+'):'없음';
 let discountTotal=Array.from(discountChecks).reduce((s,c)=>s+(parseInt(c.value)||0),0);
 const _ed3=document.getElementById('rExtraDiscountChk')?.checked?parseInt((document.getElementById('rExtraDiscount')?.value||'0').replace(/[^0-9]/g,''))||0:0;if(_ed3>0){discountStr+=(discountStr==='없음'?'':'+')+('추가'+_ed3.toLocaleString());discountTotal+=_ed3;}
-const reportData={date:g('rDate'),ref:g('rRef'),team:g('rTeam'),region:g('rRegion'),apt:g('rApt'),unit:g('rUnit'),phone:g('rPhone'),py:g('rPy'),color:g('rColor'),scope:g('rScope'),isNew:g('rNew'),installFee:g('rInstallFee'),gonggu:g('rGonggu'),coupon:discountTotal.toString(),couponNames:discountStr,pay:g('rPay'),qty:parseInt(g('rQty'))||0,price:g('rPrice'),paid:g('rPaid'),unpaid:g('rUnpaid'),receipt:g('rReceipt'),note:g('rNote'),submittedAt:new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})};
+const reportData={date:g('rDate'),ref:g('rRef'),team:g('rTeam'),region:g('rRegion'),apt:g('rApt'),unit:g('rUnit'),phone:g('rPhone'),py:g('rPy'),color:g('rColor'),scope:g('rScope'),isNew:g('rNew'),installFee:g('rInstallFee'),gonggu:g('rGonggu'),coupon:discountTotal.toString(),couponNames:discountStr,pay:g('rPay'),qty:parseInt(g('rQty'))||0,color2:reportExtra().color,qty2:reportExtra().qty,price:g('rPrice'),paid:g('rPaid'),unpaid:g('rUnpaid'),receipt:g('rReceipt'),note:g('rNote'),submittedAt:new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})};
 fbSave('reports/'+reportJobId,reportData);
 
 // 시공스케줄 시트의 해당 행에 직접 업데이트
 if(typeof SHEET_REPORT_URL!=='undefined'&&SHEET_REPORT_URL){
 const _rjob2=J.find(jj=>jj.id===reportJobId)||{};
 const sheetRow=(_rjob2.csvRow||0)+1;
-fetch(SHEET_REPORT_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'reportToSchedule',scheduleTeam:'경기',row:sheetRow,date:_rjob2.date||'',address:_rjob2.addr||'',...reportData,time:_rjob2.time||'',schedPhone:_rjob2.phone||'',jobId:reportJobId})}).then(r=>r.text()).then(t=>{t=String(t||'').trim();if(t&&t!=='ok')showSubmitToast('⚠️ 시트에 기록 안 됨 — '+({'row mismatch':'이 집 줄을 못 찾음','empty row':'빈 줄','no row':'행 번호 없음'}[t]||t)+' (당번에게 알려 주세요)')}).catch(()=>{})} // 2026-10-09: 시간대·시트 연락처 동봉 + 응답 확인
+fetch(SHEET_REPORT_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'reportToSchedule',scheduleTeam:'경기',row:sheetRow,date:_rjob2.date||'',address:_rjob2.addr||'',...reportData,note:reportExtra().tag+reportData.note,time:_rjob2.time||'',schedPhone:_rjob2.phone||'',jobId:reportJobId})}).then(r=>r.text()).then(t=>{t=String(t||'').trim();if(t&&t!=='ok')showSubmitToast('⚠️ 시트에 기록 안 됨 — '+({'row mismatch':'이 집 줄을 못 찾음','empty row':'빈 줄','no row':'행 번호 없음'}[t]||t)+' (당번에게 알려 주세요)')}).catch(()=>{})} // 2026-10-09: 시간대·시트 연락처 동봉 + 응답 확인
 
 // 시공보고서 텍스트 복사
 try{navigator.clipboard.writeText(txt).catch(()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);})}catch(e){}
@@ -3404,9 +3417,9 @@ document.addEventListener('visibilitychange',()=>{
 <!-- 현장 대응 프로세스 탭 (부산·경기 공용) — 내용 수정은 guide.js 배포 없이 앱 안에서 -->
 <script src="./guide.js?v=20260908b"></script>
 <!-- 프로세스 탭 상단 직원별 작업·AS·로스 통합표 (부산·경기 공용) -->
-<script src="./stats.js?v=20261207a"></script>
+<script src="./stats.js?v=20261208a"></script>
 <!-- 📦 입·출고 기록 탭 (부산·경기 공용) — 사진 시각 스탬프 + 입출고기록 시트 + 드라이브 사진 -->
-<script src="./iolog.js?v=20261207a"></script>
+<script src="./iolog.js?v=20261208a"></script>
 <!-- ℹ️ 정보 탭 (부산·경기 공용) — 직원 연락처·계좌·업체·사고 대응·인증서. 내용은 Firebase /info, 수정은 관리자만(앱 안에서) -->
 <script src="./info.js?v=20261113b"></script>
 </body>

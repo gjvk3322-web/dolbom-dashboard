@@ -11,6 +11,8 @@
      시공 연결 = 스케줄 탭 팀 카드와 같은 차량 규칙(iolog.js vehicleOf) + 카드 [수정]에서 넣고 뺀 것(_veh.add/del). 시공은 자기 날짜에만 붙음
    ■ 로스 = 이월 + 출고 − (판매 + 무상 AS) − 반납 (제품·색상 합계 기준, 형태는 안 봄). 개인 기록 = 그날 담당 각각에 같은 값(공동작업 기준, 같은 부호)
      시공하자 AS를 무료로 하며 새 매트가 들어가면 그 장수는 AS보고서의 이전 작업자에게 −
+   ■ 2026-12-08: 500매트는 로스에서 제외(단종 예정) — 출고·반납·사용·판매 장수는 그대로 보이고, 제품 줄엔 '로스 제외', 합계·칩·직원별 기록·월간 로스는 1M만으로 계산 (b.ex, day.usedL/useL)
+     판매 제품 = 시공보고 색상(시트 U열) 우선, 없으면 스케줄 제품 칸. 한 집에 두 제품을 팔면 시공보고서 '추가제품'(j.extra)이 그 제품 판매로 따로 잡힘 (iolog.js jobParts)
    ■ 담당 = 그날 스케줄 탭 배정(휴무 제외, 팀설정 순서) > 출고 때 적은 담당 > 차량 기본. 입출고에선 담당을 따로 안 고침 (2026-10-06b) — 담당·차량·일정 전부 스케줄 탭이 기준
    ■ 저장 (원본 io_logs는 안 건드림): Firebase io_cycle/{bs|gg}/{차량키}/{작업일} = {confirm:{by,at,...}, carry:{by,at}(이월 확인), by, at}
      차량 설정: io_cycle/{bs|gg}/{차량키}/_veh = {add:{jobId:1}, del:{jobId:1}} — 갈 현장 넣기·빼기
@@ -26,7 +28,8 @@ if(!X||!X.util||!X.records){console.warn('[iocycle] iolog.js v27+ 필요');retur
 const U=X.util,PRODUCTS=X.PRODUCTS,PART=X.PART,RK=X.RK,RN=X.RN;
 const $=id=>document.getElementById(id),esc=U.esc;
 const NODE=(X.beta?'io_cycle_beta/':'io_cycle/')+RK;
-const CY_VER='2026.12.07a';
+const CY_VER='2026.12.08a';
+const EX=X.lossEx||(k=>/^500 /.test(String(k||''))); // 2026-12-08 대장 결정: 500매트는 로스에서 제외 (iolog.js LOSS_EX)
 const GONE=['상우','승현']; // 퇴사자 — 직원별 로스 기록 칩에서 뺌 (기록 자체는 그대로, 2026-12-07)
 const CY_START=(X.cyStart&&/^\d{4}-\d{2}-\d{2}$/.test(String(X.cyStart)))?String(X.cyStart):'2026-10-05'; // 입출고 시작일 (2026-10-06 초기화 기준일) — 이 날 전 작업일은 기록도 시공도 안 봄 (경고·장부·카드 전부). 테스트는 __io.cyStart로 바꿈
 const NP=p=>U.normPlate(p)||'_';
@@ -201,8 +204,10 @@ function compute(day){ // 그날 시공 연결·계산. 시공은 자기 날짜�
     const isAs=/^AS$/i.test(String(j.time||'').trim());
     const pk=X.prodKeyOfCode(j.mat&&j.mat[0]&&j.mat[0].t)||'';
     const row={id:j.id,date:j.date,addr:String(j.addr||'').replace(/\(.*?\)/g,'').trim().slice(0,20),time:String(j.time||'').slice(0,2),py:String(j.py||'').trim(),prod:prodLabel(j),sasu:namesOf(j)[0]||'',busasu:namesOf(j).slice(1).join(','),isAs,defect:isAs&&/시공하자/.test(String(j.category||'')),prev:[],auto:auto&&!manual,sold:0,asFree:0,pk,st:''};
-    const sold=+j.sold||0;
-    if(sold>0){row.sold=sold;P(pk||'?').sold+=sold;row.st='ok'}
+    const parts=X.jobParts?X.jobParts(j):((+j.sold||0)>0?[{k:pk,q:+j.sold||0}]:[]); // 제품별 판매 [{k,q}] — 시공보고 색상 우선 + 추가제품(혼합 판매)
+    const sold=parts.reduce((a,x)=>a+x.q,0);
+    if(sold>0){row.sold=sold;parts.forEach(x=>{P(x.k||'?').sold+=x.q});row.st='ok';
+      if(parts.some(x=>x.k))row.prod=parts.map(x=>(x.k||'제품 미정').replace('1M ','1M·')+(parts.length>1?' '+x.q:'')).join(' + ')}
     else if(isAs){
       const a=asOf(j.id);
       if(a===undefined){row.st='load';asLoading=true}
@@ -223,9 +228,12 @@ function compute(day){ // 그날 시공 연결·계산. 시공은 자기 날짜�
   day.crewSrc=sc.length?'스케줄':day.seed.length?'출고':'기본';
   const prods=PRODUCTS.map(p=>p.k).filter(k=>by[k]).concat(Object.keys(by).filter(k=>!PRODUCTS.some(p=>p.k===k)));
   // 명칭(2026-10-08, 승민 제안): 판매(used) = 시공보고 판매갯수 + AS 무상 · 사용(use) = 이월 + 출고 − 반납(차에서 실제로 나간 것) · 로스 = 판매 − 사용 (−면 안 돌아온 것, +면 가져간 것보다 더 깖)
-  day.byProd=prods.map(k=>{const b=by[k];const used=b.sold+b.asFree;return {k,carry:b.carry,out:b.out,inn:b.inn,sold:b.sold,asFree:b.asFree,used,use:b.carry+b.out-b.inn,diff:b.carry+b.out-used-b.inn,remain:b.carry+b.out-used}});
+  // 2026-12-08: 500매트(b.ex)는 로스 0으로 — raw에 원래 차이를 남겨 둠. 합계 diff는 1M만
+  day.byProd=prods.map(k=>{const b=by[k];const used=b.sold+b.asFree;const ex=EX(k);const raw=b.carry+b.out-used-b.inn;return {k,ex,carry:b.carry,out:b.out,inn:b.inn,sold:b.sold,asFree:b.asFree,used,use:b.carry+b.out-b.inn,raw,diff:ex?0:raw,remain:b.carry+b.out-used}});
   const T=day.byProd.reduce((t,b)=>{['carry','out','inn','sold','asFree','used','use','diff','remain'].forEach(f=>t[f]+=b[f]);return t},{carry:0,out:0,inn:0,sold:0,asFree:0,used:0,use:0,diff:0,remain:0});
   T.scrap=0;
+  const Lp=day.byProd.filter(b=>!b.ex);const sumL=f=>Lp.reduce((a,b)=>a+b[f],0);
+  T.hasEx=day.byProd.some(b=>b.ex&&(b.carry||b.out||b.inn||b.used));T.usedL=sumL('used');T.useL=sumL('use');T.outL=sumL('out');T.innL=sumL('inn');T.carryL=sumL('carry'); // 500 뺀 합계 (로스 계산 기준)
   const future=linked.filter(r=>r.st==='future');
   Object.assign(day,T,{jobs:linked,miss,asMiss,future,asLoading,jobsN:linked.filter(r=>r.sold||r.asFree).length});
   day.confirmed=!!(ov.confirm&&ov.confirm.at);
@@ -374,7 +382,7 @@ const CSS=`
 function ensureCss(){if(!$('cyCss')){const s=document.createElement('style');s.id='cyCss';s.textContent=CSS;document.head.appendChild(s)}}
 function prodLines(cy){
   if(!cy.byProd.length)return '';
-  return `<div class="ia-prods">${cy.byProd.map(b=>`<div class="ia-prodsec"><div class="p"><b><span>${esc(b.k)}</span><span>${cy.open?'잔량 '+b.remain:cy.decided?diffTxt(b.diff):'대기'}</span></b><span>${b.carry?'이월 '+b.carry+' · ':''}출고 ${b.out} · 반납 ${cy.open?'전':b.inn}${cy.open?'':' · 사용 '+b.use}${cy.st==='noout'?'':''} · 판매 ${b.used}${b.asFree?' (AS '+b.asFree+')':''}</span></div></div>`).join('')}</div>`;
+  return `<div class="ia-prods">${cy.byProd.map(b=>`<div class="ia-prodsec"><div class="p"><b><span>${esc(b.k)}</span><span>${cy.open?'잔량 '+b.remain:b.ex?'로스 제외':cy.decided?diffTxt(b.diff):'대기'}</span></b><span>${b.carry?'이월 '+b.carry+' · ':''}출고 ${b.out} · 반납 ${cy.open?'전':b.inn}${cy.open?'':' · 사용 '+b.use}${cy.st==='noout'?'':''} · 판매 ${b.used}${b.asFree?' (AS '+b.asFree+')':''}</span></div></div>`).join('')}</div>`;
 }
 function jobLines(cy){
   if(!cy.jobs.length)return `<div class="cy-jobs">${esc(U.fmtMD(cy.D))} 연결된 시공 없음${cy.open&&cy.D>=U.kstDate(0)?' · 스케줄에 잡히면 자동으로 붙어요':''}</div>`;
@@ -483,7 +491,7 @@ function cardsHTML(M,S){
    · 저장본 = {cutoff:마지막 날, openFrom:이후 기록을 읽기 시작할 기록일, upto:{차량키:ts — 이 ts까지는 저장본에 들어감}, used:[정산된 시공 id], entries:[{n,date,amt,kind,note,used,...}]}
      차량별로 '앞에서부터 확정된 순환까지'만 저장본에 넣고(그 뒤 열린·미확정 순환은 평소 계산 몫), 닫힌 지 60일 넘은 미확정 순환은 넘어감(다음 저장 때 다시 봄) */
 const LNODE=(X.beta?'io_ledger_beta/':'io_ledger/')+RK;
-const SNAP_DAY=10,LV=2; // LV: 장부 계산 규칙 버전 — 바꾸면 저장본을 다시 만듦 (2=날짜 기준)
+const SNAP_DAY=10,LV=3; // LV: 장부 계산 규칙 버전 — 바꾸면 저장본을 다시 만듦 (2=날짜 기준, 3=500매트 로스 제외·시공보고 색상 우선·추가제품 2026-12-08)
 let SNAP;            // undefined=아직 안 읽음, null=저장본 없음
 let SNAP_FORCE=false,SNAP_BUSY=false,SNAP_FAIL=0;
 function loadSnap(){if(SNAP!==undefined||MLOAD.snap)return;MLOAD.snap=1;
@@ -509,7 +517,7 @@ function ledgerCalc(recs,o){ // 직원별 기록 계산. o.build=저장본 만�
     const stop=list=>{cut=false;const d0=firstDate(list);if(d0&&(!openFrom||d0<openFrom))openFrom=d0};
     daysOf(p,rm).forEach(c=>{ // 날짜별 장부: 반납한 날(닫힌 날)에 그날 담당에게 로스·자투리 (이월분 포함)
       const settled=!c.open&&c.decided&&c.D>=CY_START&&c.D<=to;
-      const put=()=>c.crew.forEach(n=>add(n,{date:c.D,amt:-c.diff,kind:'cycle',note:p+' · '+(c.carry?'이월 '+c.carry+' ':'')+'출고 '+c.out+' 반납 '+c.inn+' 판매 '+c.used,used:c.used,plate:p,startTs:c.startTs,D:c.D}));
+      const put=()=>c.crew.forEach(n=>add(n,{date:c.D,amt:-c.diff,kind:'cycle',note:p+' · '+(c.hasEx?(c.carryL?'이월 '+c.carryL+' ':'')+'출고 '+c.outL+' 반납 '+c.innL+' 판매 '+c.usedL+' (500 제외)':(c.carry?'이월 '+c.carry+' ':'')+'출고 '+c.out+' 반납 '+c.inn+' 판매 '+c.used),used:c.hasEx?c.usedL:c.used,plate:p,startTs:c.startTs,D:c.D}));
       if(!o.build){if(settled)put();return}
       if(!cut)return;
       if(c.open){if(!c.virtual)pend.push(c);return}
@@ -525,6 +533,7 @@ function ledgerCalc(recs,o){ // 직원별 기록 계산. o.build=저장본 만�
     const a=asOf(j.id);if(a===undefined){asLoading=true;return}
     if(!a||String(a.pay||'')!=='무료')return;
     const q=parseQty(a.qty);if(!q)return;
+    if(EX(X.prodKeyOfCode(a.color)||X.prodKeyOfCode(j.mat&&j.mat[0]&&j.mat[0].t)))return; // 500매트는 로스 제외 (2026-12-08)
     const prev=splitNames(a.prevWorker);if(!prev.length){asNoPrev++;return}
     prev.forEach(n=>add(n,{date:j.date,amt:-q,kind:'as',note:'시공하자 AS 무상 '+q+'장 · '+String(j.addr||'').replace(/\(.*?\)/g,'').trim().slice(0,16),used:0,id:j.id}));
   });
@@ -696,8 +705,8 @@ function shareHTML(date,onlyPlate){
   plates.forEach(p=>{const {list}=latestOf(p);list.filter(c=>c.D===date).forEach(c=>{
     const chip=stChip(c);
     h+=`<div class="io-sh-veh"><div class="io-sh-vh">🚚 ${esc(p)}<small>${esc(c.crew.join(' / '))}</small></div>
-      <div class="io-sh-rc"><span>${c.open?`${c.carry?'이월 <b>'+c.carry+'</b> + ':''}출고 <b>${c.out}</b> − 판매 <b>${c.used}</b> → 차 잔량 <b>${c.remain}</b>`:`판매 <b>${c.used}</b>${c.asFree?' (AS '+c.asFree+')':''} − 사용 <b>${c.use}</b> (${c.carry?'이월 '+c.carry+' + ':''}출고 ${c.out} − 반납 ${c.inn}) → <b>${c.decided?diffTxt(c.diff):'대조 대기'}</b>`}</span><span class="io-veh-diff ${chip[0]==='bad'?'plus':chip[0]==='ok'?'ok':chip[0]==='wait'?'warn':'dim'}">${chip[1]}</span></div>
-      ${c.byProd.length?`<div class="io-rc-prod">${c.byProd.map(b=>esc(b.k)+' '+(c.open?'잔 '+b.remain:c.decided?diffTxt(b.diff):'대기')).join(' · ')}</div>`:''}
+      <div class="io-sh-rc"><span>${c.open?`${c.carry?'이월 <b>'+c.carry+'</b> + ':''}출고 <b>${c.out}</b> − 판매 <b>${c.used}</b> → 차 잔량 <b>${c.remain}</b>`:c.hasEx?`판매 <b>${c.usedL}</b> − 사용 <b>${c.useL}</b> (500 제외) → <b>${c.decided?diffTxt(c.diff):'대조 대기'}</b>`:`판매 <b>${c.used}</b>${c.asFree?' (AS '+c.asFree+')':''} − 사용 <b>${c.use}</b> (${c.carry?'이월 '+c.carry+' + ':''}출고 ${c.out} − 반납 ${c.inn}) → <b>${c.decided?diffTxt(c.diff):'대조 대기'}</b>`}</span><span class="io-veh-diff ${chip[0]==='bad'?'plus':chip[0]==='ok'?'ok':chip[0]==='wait'?'warn':'dim'}">${chip[1]}</span></div>
+      ${c.byProd.length?`<div class="io-rc-prod">${c.byProd.map(b=>esc(b.k)+' '+(c.open?'잔 '+b.remain:b.ex?'로스 제외':c.decided?diffTxt(b.diff):'대기')).join(' · ')}</div>`:''}
       ${!c.open&&c.crew.length?`<div class="io-rc-prod">${c.crew.map(n=>esc(n)+' '+(c.decided?netTxt(c.diff):'—')).join(' · ')} <span style="opacity:.7">(공동작업 기준)</span></div>`:''}</div>`;
   })});
   return h?`<div class="io-sh-nx" style="margin-top:0;margin-bottom:10px"><div class="io-sh-nxh">📦 정산 · ${esc(U.fmtD(date))}</div>${h}</div>`:'';
@@ -705,7 +714,7 @@ function shareHTML(date,onlyPlate){
 function shareText(date,onlyPlate){
   const plates=Object.keys(vehicles()).filter(p=>!onlyPlate||NP(p)===NP(onlyPlate));const out=[];
   plates.forEach(p=>{const {list}=latestOf(p);list.filter(c=>c.D===date).forEach(c=>{
-    out.push(RN+' '+p+' · 정산 ('+cyLabel(c)+')\n담당: '+c.crew.join(' / ')+(c.carry?'\n이월 '+c.carry+'장':'')+'\n출고 '+c.out+'장\n반납 '+(c.open?'(전) · 차 잔량 '+c.remain+'장':c.inn+'장')+(c.open?'':'\n사용 '+c.use+'장 (이월+출고−반납)')+'\n판매 '+c.used+'장 — 시공 '+c.sold+'장'+(c.asFree?' / AS 무상 '+c.asFree+'장':'')+(c.open?'':'\n로스 = 판매 − 사용 → '+(c.decided?diffTxt(c.diff):'대조 대기'))+(c.decided?'\n'+c.crew.map(n=>n+': '+netTxt(c.diff)).join(' / ')+' (공동작업 기준)':'')+'\n상태: '+stChip(c)[1]);
+    out.push(RN+' '+p+' · 정산 ('+cyLabel(c)+')\n담당: '+c.crew.join(' / ')+(c.carry?'\n이월 '+c.carry+'장':'')+'\n출고 '+c.out+'장\n반납 '+(c.open?'(전) · 차 잔량 '+c.remain+'장':c.inn+'장')+(c.open?'':'\n사용 '+c.use+'장 (이월+출고−반납)')+'\n판매 '+c.used+'장 — 시공 '+c.sold+'장'+(c.asFree?' / AS 무상 '+c.asFree+'장':'')+(c.open?'':'\n로스 = 판매 − 사용'+(c.hasEx?' (500 제외: 판매 '+c.usedL+' − 사용 '+c.useL+')':'')+' → '+(c.decided?diffTxt(c.diff):'대조 대기'))+(c.decided?'\n'+c.crew.map(n=>n+': '+netTxt(c.diff)).join(' / ')+' (공동작업 기준)':'')+'\n상태: '+stChip(c)[1]);
   })});
   return out.join('\n\n');
 }
@@ -794,9 +803,9 @@ function reportHTML(cy){
   const PO=partsByProd(cy.outs),PI=partsByProd(cy.ins);
   const keys=PRODUCTS.map(p=>p.k).filter(k=>PO[k]||PI[k]||cy.byProd.some(b=>b.k===k)).concat(Object.keys(Object.assign({},PO,PI)).filter(k=>!PRODUCTS.some(p=>p.k===k)));
   h+=`<div class="cyr-sec"><div class="cyr-sh"><span>제품별 대조</span><small>판매 − 사용(출고 − 반납) = 로스</small></div>`;
-  keys.forEach(k=>{const b=cy.byProd.find(x=>x.k===k)||{carry:0,out:0,inn:0,sold:0,asFree:0,scrap:0,used:0,use:0,diff:0,remain:0};
-    const dTxt=cy.open?'잔 '+b.remain:cy.decided?diffTxt(b.diff):'대기';
-    const dCls=cy.open?'dim':!cy.decided?'warn':diffCls(b.diff);
+  keys.forEach(k=>{const b=cy.byProd.find(x=>x.k===k)||{ex:EX(k),carry:0,out:0,inn:0,sold:0,asFree:0,scrap:0,used:0,use:0,diff:0,remain:0};
+    const dTxt=cy.open?'잔 '+b.remain:b.ex?'로스 제외':cy.decided?diffTxt(b.diff):'대기';
+    const dCls=cy.open||b.ex?'dim':!cy.decided?'warn':diffCls(b.diff);
     const useQ=[b.sold?'시공 '+b.sold:'',b.asFree?'AS 무상 '+b.asFree:''].filter(Boolean).join(' · ');
     h+=`<div class="cyr-prod"><div class="cyr-ph"><span>${esc(k)}</span><span class="d ${dCls}">${dTxt}</span></div>
       ${b.carry?`<div class="cyr-pl out"><span class="cyr-tag use">이월</span><b>${b.carry}장</b><span class="q">전날 반납 안 한 잔량</span></div>`:''}
@@ -813,7 +822,7 @@ function reportHTML(cy){
   const totCls=cy.decided?diffCls(cy.diff):'warn';
   const totTxt=cy.open?'반납 후 확정':cy.decided?(cy.diff===0?'일치 · 로스 0':cy.diff>0?'로스 −'+cy.diff+'장':'로스 +'+(-cy.diff)+'장 (가져간 것보다 더 깖)'):'대조 대기';
   const waitWhy=[].concat(cy.miss.length?['시공보고 미입력 '+cy.miss.length]:[]).concat(cy.asMiss.length?['AS보고 없음 '+cy.asMiss.length]:[]).join(' · ');
-  h+=`<div class="cyr-sec"><div class="cyr-tot" style="margin-top:0;padding-top:0;border-top:none"><span>합계 · ${cy.open?`${cy.carry?'이월 '+cy.carry+' + ':''}출고 ${cy.out} − 판매 ${cy.used}`:`판매 ${cy.used} − 사용 ${cy.use}`}</span><span class="${cy.open?'':totCls}">${cy.open?'잔량 '+cy.remain+'장':totTxt}</span></div>
+  h+=`<div class="cyr-sec"><div class="cyr-tot" style="margin-top:0;padding-top:0;border-top:none"><span>합계${cy.hasEx&&!cy.open?' (500 제외)':''} · ${cy.open?`${cy.carry?'이월 '+cy.carry+' + ':''}출고 ${cy.out} − 판매 ${cy.used}`:cy.hasEx?`판매 ${cy.usedL} − 사용 ${cy.useL}`:`판매 ${cy.used} − 사용 ${cy.use}`}</span><span class="${cy.open?'':totCls}">${cy.open?'잔량 '+cy.remain+'장':totTxt}</span></div>
     ${waitWhy&&!cy.open?`<div class="cyr-note" style="text-align:left;margin-top:4px">${esc(waitWhy)} — 들어오면 자동 반영</div>`:''}
     ${!cy.open&&cy.crew.length?`<div class="cyr-people">${cy.crew.map(n=>`<span>${esc(n)} <b class="${cy.decided&&cy.diff>0?'bad':''}">${cy.decided?netTxt(cy.diff):'—'}</b></span>`).join('')}<span>공동작업 기준</span></div>`:''}
     ${cy.ov&&cy.ov.confirm?`<div class="cyr-note">확정 ${esc(cy.ov.confirm.by||'')} ${esc(String(cy.ov.confirm.at||'').slice(5,16))}</div>`:''}</div>`;
@@ -829,9 +838,9 @@ function reportText(cy){
   cy.ins.forEach(r=>L.push('반납 '+U.hm(r.at)+' '+recQty(r)+'장'));
   if(cy.carry)L.push('이월 '+cy.carry+'장 (전날 반납 안 한 잔량)');
   if(cy.open)L.push('반납 전 · 차 잔량 '+cy.remain+'장');
-  cy.byProd.forEach(b=>{L.push('· '+b.k+': 출고 '+b.out+(PO[b.k]&&partsStr(PO[b.k])?' ('+partsStr(PO[b.k])+')':'')+' / 반납 '+(cy.open?'–':b.inn+(PI[b.k]&&partsStr(PI[b.k])?' ('+partsStr(PI[b.k])+')':''))+(cy.open?'':' / 사용 '+b.use)+' / 판매 '+b.used+' → '+(cy.open?'잔 '+b.remain:cy.decided?diffTxt(b.diff):'대기'))});
+  cy.byProd.forEach(b=>{L.push('· '+b.k+': 출고 '+b.out+(PO[b.k]&&partsStr(PO[b.k])?' ('+partsStr(PO[b.k])+')':'')+' / 반납 '+(cy.open?'–':b.inn+(PI[b.k]&&partsStr(PI[b.k])?' ('+partsStr(PI[b.k])+')':''))+(cy.open?'':' / 사용 '+b.use)+' / 판매 '+b.used+' → '+(cy.open?'잔 '+b.remain:b.ex?'로스 제외':cy.decided?diffTxt(b.diff):'대기'))});
   L.push('판매 '+cy.used+'장 (시공 '+cy.sold+(cy.asFree?' / AS 무상 '+cy.asFree:'')+')');cy.jobs.forEach(r=>{L.push('  '+(r.isAs?'AS ':'')+r.addr+' — '+jobLabel(r)+(r.asFree&&r.defect&&r.prev.length?' (시공하자 → '+r.prev.join('·')+' −'+r.asFree+')':''))});
-  L.push('합계: '+(cy.open?'반납 후 확정':'판매 '+cy.used+' − 사용 '+cy.use+' = '+(cy.decided?diffTxt(cy.diff):'대조 대기')));
+  L.push('합계'+(cy.hasEx&&!cy.open?' (500 제외)':'')+': '+(cy.open?'반납 후 확정':'판매 '+(cy.hasEx?cy.usedL:cy.used)+' − 사용 '+(cy.hasEx?cy.useL:cy.use)+' = '+(cy.decided?diffTxt(cy.diff):'대조 대기')));
   if(!cy.open&&cy.decided)L.push(cy.crew.map(n=>n+': '+netTxt(cy.diff)).join(' / ')+' (공동작업 기준)');
   L.push('상태: '+stChip(cy)[1]);
   return L.join('\n');
