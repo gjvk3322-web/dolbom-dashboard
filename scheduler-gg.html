@@ -324,7 +324,7 @@ localStorage.setItem('dolbom_region','gg');
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script>
 // ===== Config =====
-const VER='2026.12.07.129';
+const VER='2026.12.07.130';
 const FB_URL='https://dolbom-schedule-default-rtdb.asia-southeast1.firebasedatabase.app';
 const SHEET_ID='1dhcmDkkDGe3Bw4jY3vfPcJGq5H-EGhB3mL4BXqgJiBQ';
 const CSV_URL='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&gid=1995986285';
@@ -1521,9 +1521,6 @@ https://my.dolbommat.com/review-event.html?phone=${phone.replace(/-/g,'')}
 }
 
 msg+=`
-🎟️ 지인쿠폰 사용방법
-http://dolbommat.notion.site
-
 📱 온누리상품권 카드
 https://m.site.naver.com/2aZqy`;
 
@@ -1873,7 +1870,6 @@ function copyReviewMsg(phone){
   if(unpaid===null)return;
   const unpaidNum=parseInt(unpaid)||0;
   const reviewUrl='https://my.dolbommat.com/review-event.html?phone='+cleanPhone;
-  const referralUrl='http://dolbommat.notion.site';
   let txt=`안녕하세요, 고객님 😊
 돌봄매트 시공이 완료되었습니다!
 
@@ -1887,8 +1883,6 @@ function copyReviewMsg(phone){
 ${reviewUrl}
 ↳ 후기 작성 가이드 + 캐시백 신청
 
-🎟️ 지인쿠폰 사용방법
-${referralUrl}
 `;
   if(unpaidNum>0){
     txt+=`💰 잔금 ${unpaidNum.toLocaleString()}원 결제 후 내역 보내주세요!
