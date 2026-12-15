@@ -46,7 +46,7 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text
 .reward-header{text-align:center;padding:20px 16px 8px;}
 .reward-amount{font-size:32px;font-weight:800;color:var(--primary);}
 .reward-max{font-size:13px;color:var(--text3);margin-top:2px;}
-.rw-split{display:flex;gap:8px;margin-bottom:8px}
+.rw-split{display:flex;gap:8px;margin-bottom:4px}
 .rw-box{flex:1;min-width:0;border-radius:12px;padding:10px 8px;background:#f8f9fa}
 .rw-box.coupon{background:rgba(245,159,0,.1)}
 .rw-box small{display:block;font-size:11.5px;font-weight:700;color:var(--text2);margin-bottom:2px}
@@ -294,6 +294,39 @@ button.bg-copy:disabled{color:#a5a5a5;cursor:default}
 @media(max-width:432px){.bg-inline.bg-region{flex-direction:column}.bg-wrap .bg-inline input.bg-place{width:100%}.bg-seg{min-height:43px}.bg-guide{padding:13px}.bg-pick{padding:12px 10px}.bg-pick b{font-size:15px}.bg-pick .bg-small{font-size:12.5px}}
 @media(max-width:385px){.bg-pick{padding:11px 8px}.bg-pick b{font-size:14.5px}.bg-pick .bg-small{font-size:12px}.bg-guide{font-size:14px}.bg-choices{gap:7px}.bg-prompt{font-size:17px}}
 @media(max-width:349px){.bg-pick b{font-size:13.5px}.bg-pick .bg-small{font-size:11.5px}.bg-disc .bg-row{flex-wrap:wrap;gap:0}.bg-disc .bg-copy{font-size:12.5px}.bg-guide{padding:11px}.bg-controls button{font-size:12.5px}}
+/* ── 2026-12-15 미션 카드 가독성 개편 (화면 개편 시안에서 카드 부분만 반영 · 카드 밖에는 영향 없음) ── */
+.mission-card{--text3:#6b7684}
+.mission-card .mission-header.mh2{align-items:flex-start}
+.mission-card .mission-icon{font-size:21px}
+.mission-card .mission-info{min-width:0}
+.mission-card .mission-info h4{font-size:16px;line-height:1.4;word-break:keep-all}
+.mission-card .mh-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.mission-card .mh-side .reward{font-size:15.5px;font-weight:800;color:var(--primary-dark);white-space:nowrap}
+.mission-card .mission-badge{font-size:12px;white-space:nowrap}
+.mission-card .mission-badge.open{background:var(--primary-light);color:var(--primary-dark)}
+.mission-card .mission-badge.done{color:#0b8f66}
+.mission-card .mh-desc{padding:0 16px 14px;margin-top:-6px}
+.mission-card .locked-box .lk-title{font-size:15px}
+.mission-card .locked-box .lk-sub{font-size:13.5px}
+.mission-card .locked-box .lk-btn{font-size:14.5px}
+.mission-card .cs-note{font-size:13.5px}
+.mission-card .g-label{font-size:13.5px}
+.mission-card .g-quick-row,.mission-card .g-step-row,.mission-card .g-photo-row,.mission-card .g-hint-row{font-size:14px}
+.mission-card .g-tip-row{font-size:13.5px}
+.mission-card .g-hint-note,.mission-card .g-sub-note,.mission-card .body-check{font-size:13px}
+.mission-card .gq-n{flex-basis:20px;height:20px;font-size:12px}
+.mission-card .title-box .tb-label{font-size:13.5px}
+.mission-card .tb-region{font-size:13.5px}
+.mission-card .tb-title{font-size:14.5px}
+.mission-card .tb-btns button{font-size:14px;padding:11px}
+.mission-card .tg-rule,.mission-card .tb-title.tg-ex{font-size:13.5px}
+.mission-card .g-plat-btn{font-size:14.5px}
+.mission-card .g-detail-btn{font-size:13.5px}
+.mission-card .mini-disc{font-size:13px}
+.mission-card .upload-zone .txt{font-size:13.5px}
+.mission-card .skip-btn{font-size:14px}
+.mission-card .next-btn{font-size:15px}
+.mission-card .hold-note{font-size:12.5px}
 /* 설문 */
 .svy-q{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin:10px 16px}
 .svy-q h4{font-size:14px;font-weight:700;line-height:1.5;margin-bottom:4px}
@@ -468,7 +501,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div id="topSummary">
     <div class="reward-header">
       <div class="rw-split"><div class="rw-box coupon"><small>시공 당일 할인</small><b id="couponTotal">0원</b></div><div class="rw-box"><small>캐시백 (계좌 입금)</small><b id="rewardTotal">0원</b></div></div>
-      <div class="reward-max" id="rewardMax">최대 17만원 캐시백</div>
     </div>
     <div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
     <div class="progress-label" id="progressLabel">캐시백 0 / 120,000원</div>
@@ -818,8 +850,8 @@ function toggleChecklist(el){
 // 탭 0 · 후기 이벤트 (2026-08-24 스텝형 개편 v2)
 // 순서: 계약후기 → 설문 → 나머지 미션(설문 완료 시 잠금 해제) → 캐시백 신청
 // ═════════════════════════════════════════════════════════
-function _row(label,val){return '<div style="display:flex;gap:6px;margin-top:4px"><span style="flex:0 0 38px;font-size:11px;font-weight:700;color:var(--text3,#9aa0a6)">'+label+'</span><span style="font-size:12.5px;color:var(--text2);font-weight:500;line-height:1.4">'+val+'</span></div>';}
-function _must(val){return '<div style="display:flex;gap:6px;margin-top:4px"><span style="flex:0 0 38px;font-size:11px;font-weight:700;color:var(--red)">필수</span><span style="font-size:12px;color:var(--red);font-weight:600;line-height:1.4">'+val+'</span></div>';}
+function _row(label,val){return '<div style="display:flex;gap:8px;margin-top:5px"><span style="flex:0 0 44px;font-size:12.5px;font-weight:700;color:var(--text3)">'+label+'</span><span style="font-size:14px;color:var(--text2);font-weight:500;line-height:1.5">'+val+'</span></div>';}
+function _must(val){return '<div style="display:flex;gap:8px;margin-top:5px"><span style="flex:0 0 44px;font-size:12.5px;font-weight:700;color:#d92b3a">필수</span><span style="font-size:13.5px;color:#d92b3a;font-weight:600;line-height:1.5">'+val+'</span></div>';}
 
 // 긴 문구는 단어 단위로 줄바꿈
 function _ka(s){return '<span style="word-break:keep-all">'+s+'</span>';}
@@ -1161,16 +1193,94 @@ let _blogSt=null;
 function blogState(){
   if(!_blogSt){
     let v={};try{v=JSON.parse(localStorage.getItem(LS_KEY('blog'))||'{}')||{};}catch(e){v={};}
-    _blogSt={type:v.type==='brand'?'brand':'local',city:String(v.city||''),kw:v.kw==='층간소음매트'?'층간소음매트':'시공매트',a:String(v.a||''),b:String(v.b||''),idx:{brand:0,'시공매트':0,'층간소음매트':0}};
+    const _vi=v.idx||{},_n=x=>{x=parseInt(x,10);return x>=0?x:0;};
+    _blogSt={type:v.type==='brand'?'brand':'local',city:String(v.city||''),kw:v.kw==='층간소음매트'?'층간소음매트':'시공매트',a:String(v.a||''),b:String(v.b||''),
+      idx:{brand:_n(_vi.brand),'시공매트':_n(_vi['시공매트']),'층간소음매트':_n(_vi['층간소음매트'])},
+      seed:(parseInt(v.seed,10)>0)?parseInt(v.seed,10):0,order:{}};
+    // 처음 보는 고객은 여기서 무작위 씨앗을 뽑아 바로 저장 → 고객마다 첫 제목 예시가 다르고, 같은 고객은 다시 열어도 같은 예시
+    if(!_blogSt.seed){_blogSt.seed=1+Math.floor(Math.random()*2147483646);blogSave();}
   }
   return _blogSt;
 }
-function blogSave(){const s=blogState();try{localStorage.setItem(LS_KEY('blog'),JSON.stringify({type:s.type,city:s.city,kw:s.kw,a:s.a,b:s.b}));}catch(e){}}
+function blogSave(){const s=_blogSt;if(!s)return;try{localStorage.setItem(LS_KEY('blog'),JSON.stringify({type:s.type,city:s.city,kw:s.kw,a:s.a,b:s.b,seed:s.seed,idx:s.idx}));}catch(e){}}
 function blogNotice(){
   const m=MISSIONS.find(x=>x.id==='blog');const r=m?rewardOf(m):20000;
   return '[광고] 이 후기는 돌봄매트로부터 '+(r%10000===0?(r/10000)+'만 원':r.toLocaleString()+'원')+'을 받기로 하고 작성했습니다.';
 }
-// 제목 예시 (유형·키워드마다 4개씩 돌려 보여줌)
+// 제목 예시 (2026-12-15 확대): 유형·키워드마다 수십 개. {t}=지역+키워드, {o}=비교 브랜드 두 곳
+//  · 고객(기기)마다 순서를 무작위로 섞어 첫 예시부터 서로 다르게 나옴 — 같은 제목의 글이 몰리지 않게
+//  · '다른 예시'는 섞인 순서대로 한 바퀴(중복 없이) 돎
+//  · 문구 원칙: 지역+키워드+돌봄매트 포함 / 성능 단정('소음 해결' 등)·'내돈내산'(혜택 문구와 충돌) 금지 / {o} 뒤에 받침 따라 바뀌는 조사(와·과, 을·를) 붙이지 않기
+function _bgCombo(heads,tails){const r=[];heads.forEach(h=>tails.forEach(t=>r.push(h+' '+t)));return r;}
+function _bgUniq(a){return a.filter((x,i)=>a.indexOf(x)===i);}
+const BLOG_TITLES={
+  '시공매트':_bgUniq([
+    '{t} 후기, 돌봄매트를 거실에서 복도까지 깐 이유',
+    '{t} 후기, 우리 집에 돌봄매트는 몇 장이 필요했을까?',
+    '{t} 후기, 돌봄매트 상담부터 시공 당일까지',
+    '{t} 후기, 돌봄매트 색상 고르느라 고민한 이야기',
+    '{t} 후기, 돌봄매트 시공팀이 다녀간 날',
+    '{t} 후기, 돌봄매트 두께와 색상 이렇게 골랐어요',
+    '{t} 후기, 아기 있는 집 돌봄매트 시공 과정',
+    '{t} 후기, 돌봄매트로 바뀐 우리 집 거실',
+    '{t} 후기, 돌봄매트 견적부터 시공까지 한눈에',
+    '{t} 후기, 돌봄매트 시공 전후 사진 비교',
+    '{t} 고민 끝, 돌봄매트 견적 받고 시공한 과정 정리',
+    '{t} 어디서 할까 고민하다 돌봄매트로 정한 후기',
+    '{t} 준비하는 분들께, 돌봄매트 시공해 본 후기',
+    '우리 집 {t} 기록, 돌봄매트 시공 전과 후',
+    '{t} 돌봄매트 후기, 거실 분위기가 달라졌어요',
+    '{t} 시공 기록, 돌봄매트 깔던 날 이야기'
+  ].concat(_bgCombo(
+    ['{t} 알아보고 선택한 돌봄매트,','{t} 고민 끝에 고른 돌봄매트,','{t} 찾다가 만난 돌봄매트,','{t} 비교하다 정한 돌봄매트,'],
+    ['우리 집 시공 전후','직접 써보니','샘플부터 시공까지','상담부터 시공 당일까지','시공하던 날 기록','색상 고른 이야기']))),
+  '층간소음매트':_bgUniq([
+    '{t} 고민 끝에 돌봄매트를 깔고 달라진 우리 집',
+    '{t} 후기, 아이가 걷기 시작해 선택한 돌봄매트',
+    '{t} 알아보다 돌봄매트를 고른 이유와 사용 후기',
+    '{t} 시공 전후, 돌봄매트 위에서 보내는 저녁 놀이 시간',
+    '{t} 후기, 아랫집 걱정에 알아본 돌봄매트 시공기',
+    '{t} 후기, 아이 뛰는 집이라 돌봄매트를 깔았어요',
+    '{t} 후기, 돌봄매트 깔던 날의 기록',
+    '{t} 후기, 돌봄매트 두께 고민과 실제 시공 모습',
+    '{t} 후기, 돌봄매트 시공하고 달라진 아이 놀이 공간',
+    '{t} 후기, 돌봄매트 상담부터 시공 당일까지',
+    '{t} 후기, 우리 집이 돌봄매트로 정한 이유',
+    '{t} 후기, 돌봄매트 시공 전후 사진 모음',
+    '{t} 후기, 거실 전체에 돌봄매트를 깐 이유',
+    '{t} 알아보는 중이라면, 돌봄매트 시공 과정 공유해요',
+    '{t} 찾는 분들께, 돌봄매트 시공해 본 후기',
+    '우리 집 {t} 이야기, 돌봄매트 시공 전후 사진',
+    '{t} 뭐가 좋을까 고민하다 돌봄매트로 시공한 후기'
+  ].concat(_bgCombo(
+    ['{t} 알아보다 고른 돌봄매트,','{t} 고민 끝에 정한 돌봄매트,','{t} 찾다가 만난 돌봄매트,','{t} 비교해 보고 고른 돌봄매트,'],
+    ['우리 집 시공 전후','시공하던 날 기록','아이 놀이 공간이 생겼어요','상담부터 시공까지','두께 고른 이야기','직접 지내보니']))),
+  brand:_bgUniq([
+    '시공매트 비교, {o} 알아보고 돌봄매트를 고른 이유',
+    '{o} 그리고 돌봄매트, 우리 집 시공매트 선택 기준',
+    '시공매트 샘플 비교, {o}·돌봄매트 중 우리 집에 맞는 색은?',
+    '시공매트 고르기까지, {o} 상담부터 돌봄매트 시공까지',
+    '{o}·돌봄매트 시공매트 견적 비교하고 결정한 후기',
+    '시공매트 3곳 비교, {o}·돌봄매트 직접 알아본 기록',
+    '{o}도 알아보고 돌봄매트로 정한 시공매트 비교 후기',
+    '시공매트 비교 후기, {o}·돌봄매트 샘플 받아 본 이야기',
+    '시공매트 어디서 할까, {o}·돌봄매트 비교해 봤어요',
+    '{o}·돌봄매트 비교, 우리 집 시공매트는 이렇게 골랐어요',
+    '시공매트 고민 정리, {o} 상담 후 돌봄매트 시공한 후기',
+    '시공매트 브랜드 비교, {o}·돌봄매트 두께와 색상 살펴보기'
+  ].concat(_bgCombo(
+    ['시공매트 비교,','시공매트 비교 후기,','시공매트 선택기,','시공매트 고르기,'],
+    ['{o} 알아보고 돌봄매트를 고른 이유','{o}·돌봄매트 중 우리 집 선택은?','{o} 상담 받아 보고 돌봄매트로 정했어요','{o}·돌봄매트 견적과 샘플 비교'])))
+};
+// 고객별 씨앗으로 섞은 예시 순서 (같은 고객은 항상 같은 순서)
+function _bgRand(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+function blogOrder(key){
+  const s=blogState();if(s.order[key])return s.order[key];
+  const n=BLOG_TITLES[key].length,r=_bgRand(s.seed+({brand:101,'시공매트':211,'층간소음매트':307})[key]),o=[];
+  for(let i=0;i<n;i++)o.push(i);
+  for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1)),t=o[i];o[i]=o[j];o[j]=t;}
+  return s.order[key]=o;
+}
 function blogTitle(){
   const s=blogState(),comp=s.type==='brand';
   const city=s.city.trim()||'부산',word=s.kw,topic=city+' '+word;
@@ -1181,23 +1291,9 @@ function blogTitle(){
     if([norm(a),norm(b)].some(x=>['돌봄','돌봄매트','dolbom','dolbommat'].indexOf(x)>=0))err='돌봄매트 외에 비교한 브랜드를 입력해 주세요.';
     else if(a&&b&&norm(a)===norm(b))err='서로 다른 두 브랜드를 적어 주세요.';
   }
-  const options=comp?[
-    '시공매트 비교, '+other+' 알아보고 돌봄매트를 고른 이유',
-    other+' 그리고 돌봄매트, 우리 집 시공매트 선택 기준',
-    '시공매트 샘플 비교, '+other+'·돌봄매트 중 우리 집에 맞는 색은?',
-    '시공매트 고르기까지, '+other+' 상담부터 돌봄매트 시공까지'
-  ]:word==='시공매트'?[
-    topic+' 후기, 돌봄매트를 거실에서 복도까지 깐 이유',
-    topic+' 알아보고 선택한 돌봄매트, 우리 집 시공 전후',
-    topic+' 고민 끝에 고른 돌봄매트, 직접 써보니',
-    topic+' 후기, 우리 집에 돌봄매트는 몇 장이 필요했을까?'
-  ]:[
-    topic+' 고민 끝에 돌봄매트를 깔고 달라진 우리 집',
-    topic+' 후기, 아이가 걷기 시작해 선택한 돌봄매트',
-    topic+' 알아보다 돌봄매트를 고른 이유와 사용 후기',
-    topic+' 시공 전후, 돌봄매트 위에서 보내는 저녁 놀이 시간'
-  ];
-  return {err:err,title:options[s.idx[comp?'brand':word]%options.length]};
+  const key=comp?'brand':word,list=BLOG_TITLES[key];
+  const tpl=list[blogOrder(key)[s.idx[key]%list.length]];
+  return {err:err,title:tpl.split('{t}').join(topic).split('{o}').join(other)};
 }
 const BLOG_TIPS={
   local:'거실 전체, 복도, 문틀, 주방 모서리, 생활 모습처럼 서로 다른 장면을 담아 보세요. 시공 전 사진이 있다면 같은 자리에서 찍은 시공 후 사진과 함께 보여 주세요.',
@@ -1278,7 +1374,7 @@ function blogPick(type,focus){
 }
 function blogKw(k){const s=blogState();s.kw=k==='층간소음매트'?'층간소음매트':'시공매트';blogSave();blogRefresh();}
 function blogInput(key,val){const s=blogState();if(key==='city'||key==='a'||key==='b'){s[key]=String(val||'');blogSave();blogRefresh();}}
-function blogReroll(){const s=blogState(),k=s.type==='brand'?'brand':s.kw;s.idx[k]=(s.idx[k]+1)%4;blogRefresh();}
+function blogReroll(){const s=blogState(),k=s.type==='brand'?'brand':s.kw;s.idx[k]=(s.idx[k]+1)%BLOG_TITLES[k].length;blogSave();blogRefresh();}
 function blogCopyTitle(){
   const s=blogState(),t=blogTitle();if(t.err)return;
   const missing=s.type==='brand'?(!s.a.trim()||!s.b.trim()):!s.city.trim();
@@ -1445,20 +1541,33 @@ function gateBoxHTML(m,g){
     +'<div class="lk-sub">당일 후기를 올린 날부터 <b>'+term+' 뒤</b>에 열리는 미션이에요.<br>그때 다시 들러주세요 🙂</div></div>'+nextBtn;
 }
 
+// 미션 카드 오른쪽 위 상태 글자 (2026-12-15): 지금 가능 · 설문 후 열림 · 1/3 열림 · 완료 · 지급완료 …
+function cardStatus(m){
+  const s=missionState[m.id]||{},cp=isCoupon(m);
+  if(s.paid)return {cls:'done',txt:cp?'할인 완료':'지급완료'};
+  if(s.done)return {cls:'done',txt:cp?'쿠폰 확정':'완료'};
+  if(isPaused(m))return {cls:'pending',txt:'일시중단'};
+  const g=gateOf(m);
+  if(g==='need_day')return {cls:'pending',txt:'당일 후기 후 열림'};
+  if(g)return {cls:'pending',txt:gateShort(g)+' 열림'};
+  if(stepLocked(curStep))return {cls:'pending',txt:'설문 후 열림'};
+  if(skipped[m.id])return {cls:'pending',txt:'건너뜀'};
+  return {cls:'open',txt:'지금 가능'};
+}
 function missionCardHTML(mIdx){
   const m=MISSIONS[mIdx];const s=missionState[m.id]||{};const done=s.done;const paid=s.paid;
   const gate=gateOf(m); // 기간 잠금: '' · 'need_day' · 'yyyy-MM-dd'
   const cp=isCoupon(m);
-  const badgeText=paid?(cp?'할인 완료':'지급완료'):done?(cp?'쿠폰 확정':'달성'):isPaused(m)?'일시중단':gate?'오픈 전':stepLocked(curStep)?'잠김':skipped[m.id]?'건너뜀':'미달성';
-  const badgeCls=(paid||done)?'done':'pending';
-  let h='<div class="mission-card"><div class="mission-header" style="cursor:default">'
-    +'<div class="mission-icon '+(done?'done':'pending')+'"><span style="font-size:15px;font-weight:800;color:'+(done?'var(--green)':'var(--text3)')+'">'+(done?'✓':missionNo(mIdx))+'</span></div>'
+  const _cs=cardStatus(m);const badgeText=_cs.txt,badgeCls=_cs.cls;
+  const _descOn=m.desc&&!(m.descClosedOnly&&!done&&!isPaused(m)&&!gate&&!stepLocked(curStep));
+  let h='<div class="mission-card"><div class="mission-header mh2" style="cursor:default">'
+    +'<div class="mission-icon '+(done?'done':'pending')+'" aria-hidden="true">'+(done?'<span style="font-size:17px;font-weight:800;color:var(--green)">✓</span>':m.icon)+'</div>'
     +'<div class="mission-info"><h4>'+m.title+'</h4>'
-    +((m.tag||m.tag2)?('<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">'+(m.tag?'<span style="font-size:10px;font-weight:700;color:var(--orange);background:rgba(245,159,0,.1);padding:2px 6px;border-radius:4px;white-space:nowrap">'+m.tag+'</span>':'')+(m.tag2?'<span style="font-size:10px;font-weight:700;color:var(--green);background:rgba(32,201,151,.12);padding:2px 6px;border-radius:4px;white-space:nowrap">'+m.tag2+'</span>':'')+'</div>'):'')
-    +((m.desc&&!(m.descClosedOnly&&!done&&!isPaused(m)&&!gate&&!stepLocked(curStep)))?'<div style="font-size:12.5px;color:var(--text2);margin-top:5px;font-weight:500;line-height:1.45">'+m.desc+'</div>':'')
-    +'<div class="reward">'+(cp?'시공 당일 −':'+')+rewardOf(m).toLocaleString()+'원</div></div>'
-    +'<span class="mission-badge '+badgeCls+'" '+(paid?'style="background:#e3faf1;color:#20c997"':'')+'>'+badgeText+'</span>'
-    +'</div><div class="mission-body open" style="display:block">';
+    +((m.tag||m.tag2)?('<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px">'+(m.tag?'<span style="font-size:12px;font-weight:700;color:#a86500;background:rgba(245,159,0,.12);padding:2px 7px;border-radius:5px">'+m.tag+'</span>':'')+(m.tag2?'<span style="font-size:12px;font-weight:700;color:#0b8f66;background:rgba(32,201,151,.12);padding:2px 7px;border-radius:5px">'+m.tag2+'</span>':'')+'</div>'):'')
+    +'</div>'
+    +'<div class="mh-side"><div class="reward">'+(cp?'당일 −':'+')+rewardOf(m).toLocaleString()+'원</div><span class="mission-badge '+badgeCls+'">'+badgeText+'</span></div>'
+    +'</div>'+(_descOn?'<div class="mh-desc">'+m.desc+'</div>':'')
+    +'<div class="mission-body open" style="display:block">';
   const locked=stepLocked(curStep);
   if(cp)h+='<div class="cs-note"><b>계좌 입금이 아니라 시공 당일 현장 할인</b>이에요. 시공팀에게 쿠폰을 주시면 당일 결제 금액에서 바로 빠집니다.</div>';
   if(done){
@@ -1540,7 +1649,6 @@ function updateSummary(){
   const maxR=maxReward(); // 이 고객 보상표 기준 최대 금액 (15만 또는 17만)
   document.getElementById('progressBar').style.width=(C.max?Math.min(100,Math.round(earned/C.max*100)):0)+'%';
   document.getElementById('progressLabel').textContent='캐시백 '+earned.toLocaleString()+' / '+C.max.toLocaleString()+'원';
-  const rmx=document.getElementById('rewardMax');if(rmx)rmx.textContent='최대 '+(maxR/10000)+'만원 = 당일 할인 '+(C.coupon/10000)+'만 + 캐시백 '+(C.max/10000)+'만';
   const remain=earned-paidCash;
   const couponOnly=remain<=0&&paidCash<=0; // 입금받을 캐시백이 없는 상태(계약후기만 올렸거나 아직 아무것도 없음)
   const isPending=payStatus.indexOf('신청완료')>=0&&!couponOnly; // 계약후기만 올리고 신청한 경우는 입금 대기가 아님
