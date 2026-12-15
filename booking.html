@@ -64,6 +64,12 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text
 .prod-card .spec{font-size:10px;color:var(--text3);margin-top:2px;white-space:nowrap;letter-spacing:-0.4px}
 .prod-card .price{font-size:12px;font-weight:600;color:var(--green);margin-top:3px}
 @media(max-width:360px){.prod-card .spec{font-size:9px;letter-spacing:-0.6px}}
+/* PU 1000매트 22T 카드 (2026-12-15 · 기존 카드 3개 아래 한 줄) */
+.prod-card.prod-pu{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;margin-top:14px;padding:11px 12px}
+.prod-pu .prod-soon{position:absolute;top:-8px;left:12px;background:#886F52;color:#fff;font-size:9px;padding:1px 8px;border-radius:4px;font-weight:600;white-space:nowrap}
+.prod-pu .prod-pu-main{min-width:0}
+.prod-pu .prod-pu-sub{font-size:9.5px;font-weight:500;color:#888;line-height:1.35;margin-top:2px;letter-spacing:-0.2px;word-break:keep-all}
+.prod-pu .price{margin-top:0;font-size:13px;flex-shrink:0;white-space:nowrap}
 .color-group{display:flex;gap:6px;margin-top:8px}
 .color-btn{flex:1;padding:8px;border:1.5px solid var(--border);border-radius:8px;text-align:center;font-size:12px;cursor:pointer;transition:all .2s}
 .color-btn.active{border-color:var(--green);background:var(--green-light);color:var(--green);font-weight:600}
@@ -127,7 +133,7 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text
 #imgPreview.highlight{animation:highlightPulse 0.8s ease-in-out 3}
 </style>
 <script src="/sharedData.js?v=v3"></script>
-<script src="/cs-consent.js?v=v5"></script>
+<script src="/cs-consent.js?v=v6"></script>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -186,6 +192,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="prod-card" id="prod1" onclick="selectProduct(1)" style="position:relative"><!--PET-PAUSE <div style="position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:#FF8F00;color:#fff;font-size:9px;padding:1px 8px;border-radius:4px;font-weight:600;white-space:nowrap">애견 추천</div> PET-PAUSE--><div style="position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#2E7D32,#C79100);color:#fff;font-size:9px;padding:1px 8px;border-radius:4px;font-weight:600;white-space:nowrap">대형·실속</div><div class="name">1000매트 17T</div><div style="font-size:9.5px;font-weight:500;color:#888;line-height:1.3;margin-top:2px;white-space:nowrap;letter-spacing:-0.2px">1M×1M · 1.7cm</div><div class="spec">논슬립·방오·황변억제</div><div class="price">67,000원</div></div>
       <div class="prod-card" id="prod2" onclick="selectProduct(2)" style="position:relative"><div style="position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:#C79100;color:#fff;font-size:9px;padding:1px 8px;border-radius:4px;font-weight:600;white-space:nowrap">실속형</div><div class="name">500매트 22T</div><div style="font-size:9.5px;font-weight:500;color:#888;line-height:1.3;margin-top:2px;white-space:nowrap;letter-spacing:-0.2px">50×50cm · 2.2cm</div><div class="spec">기본 코팅</div><div class="price">17,500원</div></div>
     </div>
+        <div class="prod-card prod-pu" id="prod3" onclick="selectProduct(3)"><div class="prod-soon">12월 28일 출시 예정</div><div class="prod-pu-main"><div class="name">PU 1000매트 22T</div><div class="prod-pu-sub">시그니처 화이트 · 2중 레이어 · 1M×1M · 2.2cm</div><div class="prod-pu-sub">논슬립·방오·황변억제</div></div><div class="price">87,000원</div></div>
     <div class="fg" style="margin-top:12px"><label>색상 <span class="req">*</span></label><div class="color-group" id="colorGroup"></div></div>
   </div>
   <div class="card">
@@ -235,7 +242,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="notice-section-label">추가 비용 안내</div>
       <div class="notice-item">다른 작업(에어컨·TV 설치 등)과 시공일이 겹칠 경우 <strong style="color:#BF360C">+10만원</strong>이 추가됩니다.</div>
       <div class="notice-item">소량 시공 시 시공비 <strong style="color:#BF360C">+10만원</strong>이 추가됩니다.<br><span class="notice-sub">1000매트 24장 이하 / 500매트 99장 이하</span></div>
-      <div class="notice-item">현재 온누리상품권으로 할인된 가격에 결제하실 수 있으며, 이벤트 종료 시 아래 정상가로 결제됩니다.<br><span class="notice-sub">· 1000매트 22T (1M × 1M, 두께 2.2cm) 79,500원<br>· 1000매트 17T (1M × 1M, 두께 1.7cm) 67,000원<br>· 500매트 22T (50cm × 50cm, 두께 2.2cm) 17,500원</span></div>
+      <div class="notice-item">현재 온누리상품권으로 할인된 가격에 결제하실 수 있으며, 이벤트 종료 시 아래 정상가로 결제됩니다.<br><span class="notice-sub">· 1000매트 22T (1M × 1M, 두께 2.2cm) 79,500원<br>· 1000매트 17T (1M × 1M, 두께 1.7cm) 67,000원<br>· 500매트 22T (50cm × 50cm, 두께 2.2cm) 17,500원<br>· PU 1000매트 22T (1M × 1M, 두께 2.2cm) 87,000원 · 12월 28일 출시 예정</span></div>
     </div>
 
     <div class="notice-section">
@@ -583,7 +590,9 @@ function isDateClosed(dateStr){return TEAM&&!!CLOSED[TEAM+'_'+dateStr]}
 var PRODUCTS=[
   {name:'1000매트 22T',label:'1000매트 22T(1M X 1M 두께 2.2cm)',price:79500,colors:['모던','베이지','미정']},
   {name:'1000매트 17T',label:'1000매트 17T(1M X 1M 두께 1.7cm)',price:67000,colors:['모던','베이지','미정']},
-  {name:'500매트 22T',label:'500매트 22T(50cm X 50cm 두께 2.2cm)',price:17500,colors:['모던','마블','코튼','미정']}
+  {name:'500매트 22T',label:'500매트 22T(50cm X 50cm 두께 2.2cm)',price:17500,colors:['모던','마블','코튼','미정']},
+  // 2026-12-15 PU 1000매트 22T (12월 28일 출시 예정) — 카드는 기존 3개 아래 한 줄(#prod3). 색상이 하나라 고르면 자동 선택됨
+  {name:'PU 1000매트 22T',label:'PU 1000매트 22T(1M X 1M 두께 2.2cm)',price:87000,colors:['시그니처 화이트']}
 ];
 var selectedProduct=-1,selectedColor='',selectedDates=[],dateAny=true,selectedTime='상관없음',selectedScope='',roomCount=0,addrData=null;
 
@@ -675,7 +684,7 @@ function selectDate(el){var dateStr=el.getAttribute('data-date'),idx=selectedDat
 function updateDateDisplay(){var display=document.getElementById('selectedDatesDisplay');if(!selectedDates.length){display.innerHTML='';updateTimeAvail();return}var sorted=selectedDates.slice().sort();var tags=sorted.map(function(d,i){var p=d.split('-');return'<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:#E8F5E9;border-radius:6px;font-size:12px;color:#2E7D32;font-weight:500">'+(i+1)+'순위 '+parseInt(p[1])+'월 '+parseInt(p[2])+'일<span onclick="removeDate(\''+d+'\')" style="cursor:pointer;font-size:14px;color:#999;margin-left:2px">&times;</span></span>'});display.innerHTML='<div style="display:flex;gap:6px;flex-wrap:wrap">'+tags.join('')+'</div>';updateTimeAvail()}
 function removeDate(dateStr){var idx=selectedDates.indexOf(dateStr);if(idx>=0)selectedDates.splice(idx,1);updateDateDisplay();renderCal();checkSubmit()}
 function selectTime(btn,time){document.querySelectorAll('#timeGroup .opt-btn').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');selectedTime=time}
-function selectProduct(idx){selectedProduct=idx;selectedColor='';document.querySelectorAll('.prod-card').forEach(function(c,i){c.classList.toggle('active',i===idx)});var cg=document.getElementById('colorGroup');cg.innerHTML='';PRODUCTS[idx].colors.forEach(function(c){var btn=document.createElement('div');btn.className='color-btn';btn.textContent=c;btn.onclick=function(){selectColor(this,c)};cg.appendChild(btn)});checkSubmit()}
+function selectProduct(idx){selectedProduct=idx;selectedColor='';document.querySelectorAll('.prod-card').forEach(function(c,i){c.classList.toggle('active',i===idx)});var cg=document.getElementById('colorGroup');cg.innerHTML='';PRODUCTS[idx].colors.forEach(function(c){var btn=document.createElement('div');btn.className='color-btn';btn.textContent=c;btn.onclick=function(){selectColor(this,c)};cg.appendChild(btn)});if(PRODUCTS[idx].colors.length===1)selectColor(cg.firstChild,PRODUCTS[idx].colors[0]);checkSubmit()}
 function selectColor(btn,color){selectedColor=color;document.querySelectorAll('.color-btn').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');checkSubmit()}
 function selectScope(btn,scope){document.querySelectorAll('#scopeGroup .opt-btn').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');if(scope==='직접입력'){document.getElementById('scopeCustom').style.display='block';selectedScope=''}else{document.getElementById('scopeCustom').style.display='none';selectedScope=scope}checkSubmit()}
 function changeRoom(d){roomCount=Math.max(0,roomCount+d);document.getElementById('roomCount').textContent=roomCount}
