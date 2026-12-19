@@ -410,6 +410,7 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text
         <option value="베이지1m17">베이지1m17</option>
         <option value="베이지1m22">베이지1m22</option>
         <option value="PU화이트1m22">PU화이트1m22</option>
+        <option value="논슬립애견1m17">논슬립애견1m17</option>
         <option value="실측">실측</option>
         <option value="미정">미정</option>
       </select>
@@ -426,6 +427,7 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text
         <option value="베이지1m17">베이지1m17</option>
         <option value="베이지1m22">베이지1m22</option>
         <option value="PU화이트1m22">PU화이트1m22</option>
+        <option value="논슬립애견1m17">논슬립애견1m17</option>
         <option value="실측">실측</option>
         <option value="미정">미정</option>
       </select>
@@ -1765,7 +1767,7 @@ function generateChannelName(){
   const date=document.getElementById('fDate').value;
   const region=document.getElementById('fRegion').value.trim();
   const product=document.getElementById('fProduct1').value;
-  const productName=product.replace('1m','m').replace('베이지','베지'); // 카톡 채널명 길이 단축: 모던1m17 → 모던m17, 베이지1m17 → 베지m17
+  const productName=product.replace('1m','m').replace('베이지','베지').replace('논슬립애견','애견'); // 카톡 채널명 길이 단축: 모던1m17 → 모던m17, 베이지1m17 → 베지m17, 논슬립애견1m17 → 애견m17
   const isExtra=time==='AS'||time==='실측';
   const isMove=time.includes('이전설치');
   if(!time||!date||!region){showToast('⚠️ 시간, 시공일, 지역을 먼저 입력하세요');return;}
@@ -2213,7 +2215,8 @@ function copyReservationConfirm(){
     '모던1m22':'모던화이트 1M 22T',
     '베이지1m17':'베이지 1M 17T',
     '베이지1m22':'베이지 1M 22T',
-    'PU화이트1m22':'PU 시그니처 화이트 1M 22T'
+    'PU화이트1m22':'PU 시그니처 화이트 1M 22T',
+    '논슬립애견1m17':'논슬립 애견매트 1M 17T'
   };
   var productName=productMap[product]||product;
   

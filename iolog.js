@@ -87,7 +87,7 @@
    v18 (2026-09-20f) 제출하면 그 기록이 들어간 날짜의 카드로 화면이 따라감 — 15시 이후 출고는 다음 영업일 카드에 들어가서, 오늘 카드만 보면 '출고가 안 된 것'처럼 보이던 문제 */
 (function(){
 'use strict';
-const IO_VER='2026.12.08a';
+const IO_VER='2026.12.19a';
 const IO_BETA=/\/beta\//.test(location.pathname); // 🧪 베타: my.dolbommat.com/beta/… 에서 열면 Firebase는 *_beta 노드, 시트·드라이브 전송 없음, 대기함도 분리 — 실데이터 안 건드림
 const RK=/scheduler-gg/i.test(location.pathname)?'gg':'bs';
 const RN=RK==='gg'?'경기':'부산';
@@ -106,8 +106,10 @@ const PRODUCTS=[
   {k:'500 코튼',    g:'500매트', c:'코튼',   per:12, per10:24, cls:'cotton', pid:'500',     col:'코튼'},
   {k:'1M 22T 모던', g:'1M 매트', c:'22T 모던',   per:4,  per10:8,  cls:'modern', pid:'1000_22', col:'모던'},
   {k:'1M 22T 베이지',g:'1M 매트',c:'22T 베이지', per:4,  per10:8,  cls:'beige',  pid:'1000_22', col:'베이지'},
+  {k:'1M 22T PU화이트',g:'1M 매트',c:'22T PU화이트',per:4, per10:8,  cls:'pu',     pid:'1000_22', col:'PU화이트'},   // 2026-12-19 PU 시그니처 화이트 (스케줄 코드 PU화이트1m22)
   {k:'1M 17T 모던', g:'1M 매트', c:'17T 모던',   per:6,  per10:8,  cls:'modern', pid:'1000_17', col:'모던'},
-  {k:'1M 17T 베이지',g:'1M 매트',c:'17T 베이지', per:6,  per10:8,  cls:'beige',  pid:'1000_17', col:'베이지'}
+  {k:'1M 17T 베이지',g:'1M 매트',c:'17T 베이지', per:6,  per10:8,  cls:'beige',  pid:'1000_17', col:'베이지'},
+  {k:'1M 17T 논슬립애견',g:'1M 매트',c:'17T 논슬립애견',per:6,per10:8, cls:'dog',    pid:'1000_17', col:'논슬립애견'}  // 2026-12-19 논슬립 애견매트 (스케줄 코드 논슬립애견1m17 · 1박스 6장)
 ];
 const PART=[{k:'c',n:'센터'},{k:'s',n:'사이드'},{k:'k',n:'코너'},{k:'t',n:'10T'}];
 const REASONS=['현장 절단·파손','고객 무상 추가','시공보고 수정 필요','입력 실수','차에 남김','기타'];
@@ -350,7 +352,7 @@ const CSS=`
 .io-pset{display:flex;gap:5px;min-width:0}
 .io-pchip{padding:8px 7px;border-radius:9px;font-size:clamp(11px,3.3vw,13.5px);font-weight:800;letter-spacing:-.4px;white-space:nowrap;border:1.5px solid transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;background:var(--card2);color:var(--sub)}
 .io-pchips.wide .io-pchip{padding:8px 14px}
-.io-pchip.modern{color:#ff8a80}.io-pchip.beige{color:var(--yellow)}.io-pchip.marble{color:var(--blue)}.io-pchip.cotton{color:var(--green)}
+.io-pchip.modern{color:#ff8a80}.io-pchip.beige{color:var(--yellow)}.io-pchip.marble{color:var(--blue)}.io-pchip.cotton{color:var(--green)}.io-pchip.pu{color:#38bdf8}.io-pchip.dog{color:#ff9f0a}
 .io-pchip.on{border-color:currentColor;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px currentColor}
 .io-grid{margin-top:10px;border-top:1px solid var(--border)}
 .io-row{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 64px;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--border)}
@@ -550,7 +552,7 @@ svg.gi{width:18px;height:18px;flex-shrink:0}
 .iog-jobs .t.am{background:rgba(255,214,10,.14);color:var(--yellow,#FFD60A)}.iog-jobs .t.pm{background:rgba(191,90,242,.16);color:var(--purple,#BF5AF2)}.iog-jobs .t.as{background:rgba(191,90,242,.16);color:var(--purple,#BF5AF2)}
 .iog-jobs .l2{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;margin-top:3px;font-size:12px;color:var(--dm-muted);line-height:1.45}
 .iog-jobs .mat{font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:5px;line-height:1.5;white-space:nowrap}
-.iog-jobs .mat.mm{background:rgba(255,69,58,.12);color:var(--red,#FF453A)}.iog-jobs .mat.mb{background:rgba(255,214,10,.12);color:var(--yellow,#FFD60A)}.iog-jobs .mat.mr{background:rgba(90,200,250,.12);color:var(--blue,#5AC8FA)}.iog-jobs .mat.mc{background:rgba(48,209,88,.12);color:var(--green,#30D158)}.iog-jobs .mat.mn{background:var(--dm-line);color:var(--dm-muted)}
+.iog-jobs .mat.mm{background:rgba(255,69,58,.12);color:var(--red,#FF453A)}.iog-jobs .mat.mb{background:rgba(255,214,10,.12);color:var(--yellow,#FFD60A)}.iog-jobs .mat.mr{background:rgba(90,200,250,.12);color:var(--blue,#5AC8FA)}.iog-jobs .mat.mc{background:rgba(48,209,88,.12);color:var(--green,#30D158)}.iog-jobs .mat.mp{background:rgba(56,189,248,.14);color:#38bdf8}.iog-jobs .mat.md{background:rgba(255,159,10,.14);color:#ff9f0a}.iog-jobs .mat.mn{background:var(--dm-line);color:var(--dm-muted)}
 .iog-jobs .cat{font-style:normal;color:var(--red,#FF453A);font-weight:800;font-size:11.5px}
 .iog-top1 .n{flex:none;font-size:12px;font-weight:700;color:var(--dm-muted);white-space:nowrap}
 .iog-sectionlabel{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:14px;font-weight:800}
@@ -844,7 +846,7 @@ function firstRecordDate(){ // 이 지역 입출고 기록 중 가장 이른 날
   return d;
 }
 function prodKeyOfCode(code){ // 스케줄 제품 칸('모던1m22','베이지1m17','마블50'…) → PRODUCTS.k ('1M 22T 모던' 등). 못 알아보면 ''
-  const s=String(code||'');const col=/베이지/.test(s)?'베이지':/마블/.test(s)?'마블':/코튼/.test(s)?'코튼':/모던/.test(s)?'모던':'';
+  const s=String(code||'');const col=/PU/i.test(s)?'PU화이트':/애견/.test(s)?'논슬립애견':/베이지/.test(s)?'베이지':/마블/.test(s)?'마블':/코튼/.test(s)?'코튼':/모던/.test(s)?'모던':''; // 신제품(PU화이트1m22·논슬립애견1m17) 먼저 판별
   if(!col)return '';
   if(/1m\s*22|1000\D*22|22t/i.test(s))return '1M 22T '+col;
   if(/1m\s*17|1000\D*17|17t/i.test(s))return '1M 17T '+col;
@@ -1340,7 +1342,7 @@ function jobRowHTML(j,right,rightCls){ // v36: 갈 현장 한 건 = 두 줄 — 
   const addr=String(j.addr||'').replace(/\(.*?\)/g,'').trim();
   let mats=[];try{(Array.isArray(j.mat)?j.mat:[]).forEach(m=>{const k=m&&prodKeyOfCode(m.t);const l=k?k.replace('1M ','1M·'):(m&&m.t?String(m.t).trim():'');if(l&&mats.indexOf(l)<0)mats.push(l)})}catch(e){}
   if(!mats.length)mats=[j._pl||prodLabelOf(j)];
-  const mc=l=>/베이지/.test(l)?'mb':/마블/.test(l)?'mr':/코튼/.test(l)?'mc':/모던/.test(l)?'mm':'mn';
+  const mc=l=>/PU/i.test(l)?'mp':/애견/.test(l)?'md':/베이지/.test(l)?'mb':/마블/.test(l)?'mr':/코튼/.test(l)?'mc':/모던/.test(l)?'mm':'mn';
   const scope=String(j.scope||'').trim();const cat=isAs?String(j.category||'').trim():'';
   const info=[j.py&&String(j.py).trim()&&String(j.py).trim()!=='0'?String(j.py).trim()+'평':'',scope].filter(Boolean).join(' · ');
   return `<div class="j2"><div class="l1"><em class="t ${tc}">${esc(tl)}</em><span class="a">${esc(addr)}</span>${right?`<b class="r${rightCls?' '+rightCls:''}">${right}</b>`:''}</div><div class="l2">${mats.map(l=>`<span class="mat ${mc(l)}">${esc(l)}</span>`).join('')}${info?`<span class="s">${esc(info)}</span>`:''}${cat?`<em class="cat">${esc(cat)}</em>`:''}</div></div>`;

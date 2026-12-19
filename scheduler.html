@@ -323,7 +323,7 @@ localStorage.setItem('dolbom_region','bs');
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script>
 // ===== Config =====
-const VER='2026.12.19.132';
+const VER='2026.12.19.133';
 const FB_URL='https://dolbom-schedule-default-rtdb.asia-southeast1.firebasedatabase.app';
 const SHEET_ID='1dhcmDkkDGe3Bw4jY3vfPcJGq5H-EGhB3mL4BXqgJiBQ';
 const CSV_URL='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&gid=144225567';
@@ -1292,9 +1292,9 @@ toast('🔓 확정 해제','ok');renderAll()}
 // ===== 시공보고서 =====
 let currentChatUrl='';
 let reportJobId='';let currentChannelName='';
-const PRICE_MAP={'마블50(16900)':16900,'코튼50(16900)':16900,'모던50(16900)':16900,'마블50(16000)':16000,'코튼50(16000)':16000,'모던50(16000)':16000,'모던1m17(64500)':64500,'모던1m22(76500)':76500,'베이지1m17(64500)':64500,'베이지1m22(76500)':76500,'모던1m17(67000)':67000,'모던1m22(79500)':79500,'베이지1m17(67000)':67000,'베이지1m22(79500)':79500,'마블50(17500)':17500,'코튼50(17500)':17500,'모던50(17500)':17500,'모던1m17':64500,'모던1m22':76500,'베이지1m17':64500,'베이지1m22':76500};
+const PRICE_MAP={'마블50(16900)':16900,'코튼50(16900)':16900,'모던50(16900)':16900,'마블50(16000)':16000,'코튼50(16000)':16000,'모던50(16000)':16000,'모던1m17(64500)':64500,'모던1m22(76500)':76500,'베이지1m17(64500)':64500,'베이지1m22(76500)':76500,'모던1m17(67000)':67000,'모던1m22(79500)':79500,'베이지1m17(67000)':67000,'베이지1m22(79500)':79500,'마블50(17500)':17500,'코튼50(17500)':17500,'모던50(17500)':17500,'모던1m17':64500,'모던1m22':76500,'베이지1m17':64500,'베이지1m22':76500,'PU화이트1m22(87000)':87000,'논슬립애견1m17(72000)':72000,'PU화이트1m22':87000,'논슬립애견1m17':72000}; // 2026-12-19 신제품 단가
 // 구 표기(괄호 없는 1M·500) → 인상 전 가격 옵션으로 매핑 (기존 예약·저장 보고서 호환)
-const OLD_COLOR_MAP={'마블50':'마블50(16900)','코튼50':'코튼50(16900)','모던50':'모던50(16900)','모던1m17':'모던1m17(64500)','모던1m22':'모던1m22(76500)','베이지1m17':'베이지1m17(64500)','베이지1m22':'베이지1m22(76500)'};
+const OLD_COLOR_MAP={'마블50':'마블50(16900)','코튼50':'코튼50(16900)','모던50':'모던50(16900)','모던1m17':'모던1m17(64500)','모던1m22':'모던1m22(76500)','베이지1m17':'베이지1m17(64500)','베이지1m22':'베이지1m22(76500)','PU화이트1m22':'PU화이트1m22(87000)','논슬립애견1m17':'논슬립애견1m17(72000)'};
 const normColor=c=>OLD_COLOR_MAP[c]||c;
 // 2026-11-03 가격 인상: 접수일(시트 '접수일시' 열)이 PRICE_CHANGE_DATE 이후인 예약만 인상 후 가격을 기본값으로 — 기존 예약(접수일 그 전·접수일 없음)은 인상 전 가격 유지
 const PRICE_CHANGE_DATE='2026-11-04';
@@ -1375,7 +1375,7 @@ const unitMatch=addr.match(/(\d+동\s*\d*호?)/);
 const unit=unitMatch?unitMatch[1]:'';
 
 let colorVal=defaultReportColor(j);
-const colorOpts=['마블50(16900)','코튼50(16900)','모던50(16900)','---','모던1m17(64500)','모던1m22(76500)','베이지1m17(64500)','베이지1m22(76500)','---','모던1m17(67000)','모던1m22(79500)','베이지1m17(67000)','베이지1m22(79500)','마블50(17500)','코튼50(17500)','모던50(17500)','미정'];
+const colorOpts=['마블50(16900)','코튼50(16900)','모던50(16900)','---','모던1m17(64500)','모던1m22(76500)','베이지1m17(64500)','베이지1m22(76500)','---','모던1m17(67000)','모던1m22(79500)','베이지1m17(67000)','베이지1m22(79500)','마블50(17500)','코튼50(17500)','모던50(17500)','---','PU화이트1m22(87000)','논슬립애견1m17(72000)','미정'];
 const colorSelect=colorOpts.map(c=>c==='---'?'<option disabled>──────────</option>':`<option${c===colorVal?' selected':''}>${c}</option>`).join('');
 const aS='background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--dim);font-size:11px;font-family:var(--font)';
 const eS='background:rgba(91,141,239,.08);border:1px solid rgba(91,141,239,.3);border-radius:6px;padding:5px 8px;color:var(--text);font-size:11px;font-family:var(--font)';
@@ -1736,7 +1736,7 @@ const unitMatch=addr.match(/(\d+동\s*\d*호?)/);
 const unit=unitMatch?unitMatch[1]:'';
 
 let colorVal=normColor(j.mat.length?j.mat[0].t:''); // AS는 기존 고객 → 인상 전 가격 기본
-const colorOpts=['마블50(16900)','코튼50(16900)','모던50(16900)','---','모던1m17(64500)','모던1m22(76500)','베이지1m17(64500)','베이지1m22(76500)','---','모던1m17(67000)','모던1m22(79500)','베이지1m17(67000)','베이지1m22(79500)','마블50(17500)','코튼50(17500)','모던50(17500)','미정'];
+const colorOpts=['마블50(16900)','코튼50(16900)','모던50(16900)','---','모던1m17(64500)','모던1m22(76500)','베이지1m17(64500)','베이지1m22(76500)','---','모던1m17(67000)','모던1m22(79500)','베이지1m17(67000)','베이지1m22(79500)','마블50(17500)','코튼50(17500)','모던50(17500)','---','PU화이트1m22(87000)','논슬립애견1m17(72000)','미정'];
 const colorSelect=colorOpts.map(c=>c==='---'?'<option disabled>──────────</option>':`<option${c===colorVal?' selected':''}>${c}</option>`).join('');
 
 const aS='background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--dim);font-size:11px;font-family:var(--font)';
@@ -3402,7 +3402,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').cat
 <!-- 프로세스 탭 상단 직원별 작업·AS·로스 통합표 (부산·경기 공용) -->
 <script src="./stats.js?v=20261208a"></script>
 <!-- 📦 입·출고 기록 탭 (부산·경기 공용) — 사진 시각 스탬프 + 입출고기록 시트 + 드라이브 사진 -->
-<script src="./iolog.js?v=20261208a"></script>
+<script src="./iolog.js?v=20261219a"></script>
 <!-- ℹ️ 정보 탭 (부산·경기 공용) — 직원 연락처·계좌·업체·사고 대응·인증서. 내용은 Firebase /info, 수정은 관리자만(앱 안에서) -->
 <script src="./info.js?v=20261113b"></script>
 <!-- 새 예약 푸시 알림 (부산·경기 공용) — 등록 push.js · 표시 sw.js · 발송 Apps Script Push.gs -->

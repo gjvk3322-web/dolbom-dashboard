@@ -181,7 +181,7 @@ function officeMemoHtml(data,suffix){
   return h;
 }
 // ═══════ 위치 헬퍼 끝 ═══════
-const CL={'모던':'#3b82f6','마블':'#a855f7','코튼':'#22c55e','베이지':'#d4a574'};
+const CL={'모던':'#3b82f6','마블':'#a855f7','코튼':'#22c55e','베이지':'#d4a574','PU화이트':'#0ea5e9','논슬립애견':'#f97316'}; // 2026-12-19 PU화이트(22T)·논슬립애견(17T) 추가
 const TY=['센터','사이드','코너','10T'];
 
 // ═══ PYEONG_DATA (cs-quote와 동일 · expand 기준 · scopeIdx 0/1/2) ═══
@@ -238,12 +238,12 @@ function calcMatQty(py,scope,product){
 // bpb=1박스당 장수 · bpp=1파레트당 박스수 (규격 변경 시 여기만 수정)
 const PR=[
   {id:'500',name:'500매트',badge:'22T',bpb:12,bpp:24,colors:['모던','마블','코튼']},
-  {id:'1000_22',name:'1000매트',badge:'22T',bpb:4,bpp:16,colors:['모던','베이지']},
-  {id:'1000_17',name:'1000매트',badge:'17T',bpb:6,bpp:14,colors:['모던','베이지']}
+  {id:'1000_22',name:'1000매트',badge:'22T',bpb:4,bpp:16,colors:['모던','베이지','PU화이트']},     // 2026-12-19 PU 시그니처 화이트 추가 (스케줄 코드 PU화이트1m22)
+  {id:'1000_17',name:'1000매트',badge:'17T',bpb:6,bpp:14,colors:['모던','베이지','논슬립애견']}    // 2026-12-19 논슬립 애견매트 추가 (스케줄 코드 논슬립애견1m17 · 1박스 6장)
 ];
 // ⬇️ PR에서 자동 파생 — 손으로 관리하는 파레트 상수를 없앰 (발주탭·종합탭이 항상 같은 값 사용)
 const BPP=Object.fromEntries(PR.map(p=>[p.id,p.bpp]));        // 1파레트당 박스수
-// ⬇️ 재고표와 같은 순서(500 모던·마블·코튼 → 1000 22T 모던·베이지 → 1000 17T 모던·베이지)로 정렬하는 헬퍼
+// ⬇️ 재고표와 같은 순서(500 모던·마블·코튼 → 1000 22T 모던·베이지·PU화이트 → 1000 17T 모던·베이지·논슬립애견)로 정렬하는 헬퍼
 const CATALOG_ORDER=(()=>{const m={};let i=0;PR.forEach(p=>p.colors.forEach(c=>{m[p.id+'_'+c]=i++}));return m})();
 function catalogSort(list,keyFn){return (list||[]).slice().sort((a,b)=>{const ka=CATALOG_ORDER[keyFn(a)],kb=CATALOG_ORDER[keyFn(b)];return (ka===undefined?99:ka)-(kb===undefined?99:kb)})}
 // ⬇️ 로스 방향 색상 통일: 실사가 예상보다 많으면(잉여) 빨강, 적으면(로스) 파랑 — loss>0이 부족
@@ -502,15 +502,17 @@ async function renderHistory(){
 // ═══════ 📈 누적 로스율 + 주별 추이 (2026-07-07 추가) ═══════
 // 💸 장당 총원가 (매입+박스+필름) — 로스를 돈으로 환산해 표시 (2026-08-21)
 const LOSS_UNIT_COST={'500':9333,'1000_17':33467,'1000_22':39725};
-function lossCostWon(pid,sheets){return (LOSS_UNIT_COST[pid]||0)*sheets;}
+// 신제품은 필름값만 다름(장당 9,880원 · 기존 6,100원) → 같은 계산식으로 +3,780원
+const LOSS_UNIT_COST_KEY={'1000_22_PU화이트':43505,'1000_17_논슬립애견':37247};
+function lossCostWon(pid,sheets,key){return (LOSS_UNIT_COST_KEY[key]||LOSS_UNIT_COST[pid]||0)*sheets;}
 function fmtManwon(w){return w>=10000?Math.round(w/10000).toLocaleString()+'만원':Math.round(w).toLocaleString()+'원';}
-function shortageCost(list){return (list||[]).filter(p=>p.loss>0).reduce((t,p)=>{const parts=p.key.split('_');parts.pop();return t+lossCostWon(parts.join('_'),p.loss)},0);}
+function shortageCost(list){return (list||[]).filter(p=>p.loss>0).reduce((t,p)=>{const parts=p.key.split('_');parts.pop();return t+lossCostWon(parts.join('_'),p.loss,p.key)},0);}
 // 🆕 1000매트 / 500매트 구분 부족분 원가
 function shortageCostSplit(list){
   const r={m1000:0,m500:0};
   (list||[]).filter(p=>p.loss>0).forEach(p=>{
     const parts=p.key.split('_');parts.pop();const pid=parts.join('_');
-    const w=lossCostWon(pid,p.loss);
+    const w=lossCostWon(pid,p.loss,p.key);
     if(pid==='500')r.m500+=w;else r.m1000+=w;
   });
   return r;
@@ -561,13 +563,13 @@ async function fillLossV2(){
     h+=`<div style="margin-top:10px;padding:10px;background:rgba(255,255,255,.02);border-radius:8px">`;
     h+=`<div style="font-weight:700;font-size:11px;margin-bottom:8px">📊 제품·색상별 누적 로스</div>`;
     const prodNameMap={'500':'500매트','1000_22':'1000매트22T','1000_17':'1000매트17T'};
-    const colorDot={'모던':'#5e9eff','마블':'#c792ea','코튼':'#50c878','베이지':'#e6c875'};
+    const colorDot={'모던':'#5e9eff','마블':'#c792ea','코튼':'#50c878','베이지':'#e6c875','PU화이트':'#0ea5e9','논슬립애견':'#f97316'};
     const maxAbs=Math.max(...d.cumByProduct.map(p=>Math.abs(p.loss)),1);
     catalogSort(d.cumByProduct,p=>p.key).slice(0,8).forEach(p=>{
       const parts=p.key.split('_');const color=parts.pop();const pid=parts.join('_');
       const isL=p.loss>0;const aR=Math.abs(p.rate);
       const pc=lossDirColor(p.loss);
-      const costTag=isL?` <span style="font-size:9px;opacity:.85">≈ -${fmtManwon(lossCostWon(pid,p.loss))}</span>`:'';
+      const costTag=isL?` <span style="font-size:9px;opacity:.85">≈ -${fmtManwon(lossCostWon(pid,p.loss,p.key))}</span>`:'';
       h+=`<div style="margin-bottom:6px">`;
       h+=`<div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:2px"><span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${colorDot[color]||'#888'};margin-right:4px"></span>${prodNameMap[pid]||pid} ${color}</span><span style="color:${pc};font-weight:700">${isL?'':'+'}${(-p.loss).toLocaleString()}장 (${fmtLossRate(p.loss,p.rate)})${costTag}</span></div>`;
       h+=`<div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden"><div style="height:100%;width:${Math.min(100,Math.abs(p.loss)/maxAbs*100)}%;background:${pc}"></div></div>`;
@@ -987,7 +989,7 @@ async function renderSummary(){
     Object.values(cr).forEach(d=>{calcTotal+=d.calculated});
     const sdp=surveyDate.split('-');
     
-    const prodColors={'500':['모던','마블','코튼'],'1000_22':['모던','베이지'],'1000_17':['모던','베이지']};
+    const prodColors=Object.fromEntries(PR.map(p=>[p.id,p.colors])); // PR과 항상 같은 목록
     // 제품별/색상별 소계 계산
     const prodTotals={};
     const prodColorCalc={};
@@ -1145,7 +1147,7 @@ async function renderSummary(){
     c+=`<div id="${detailId}" style="display:none;padding:0 14px 10px;border-top:.5px solid var(--border)">`;
     // 제품별 요약 (건수 · 예상 장수 · 비중은 1000매트 환산 기준: 500매트는 ÷4)
     {
-      const colorOrd=['모던','베이지','마블','코튼','미정'];
+      const colorOrd=['모던','베이지','PU화이트','논슬립애견','마블','코튼','미정'];
       const eqOf=(k,s)=>k.slice(0,4)==='500_'?s/4:s; // 🆕 500매트는 면적이 1/4 → 1000매트 환산
       const totalEq=Object.keys(agg).reduce((s,k)=>s+eqOf(k,agg[k].s),0);
       c+=`<div style="padding:10px 10px 8px;margin-top:10px;background:rgba(255,255,255,.03);border:.5px solid var(--border);border-radius:10px">`;
@@ -1248,7 +1250,7 @@ async function renderSummary(){
       h+=`<div style="margin-top:10px;padding:10px;background:rgba(255,255,255,.02);border-radius:8px">`;
       h+=`<div style="font-weight:700;font-size:11px;margin-bottom:8px">📊 제품·색상별 로스 분석</div>`;
       const prodNameMap={'500':'500매트','1000_22':'1000매트22T','1000_17':'1000매트17T'};
-      const colorDot={'모던':'#5e9eff','마블':'#c792ea','코튼':'#50c878','베이지':'#e6c875'};
+      const colorDot={'모던':'#5e9eff','마블':'#c792ea','코튼':'#50c878','베이지':'#e6c875','PU화이트':'#0ea5e9','논슬립애견':'#f97316'};
       // 재고표와 같은 제품 순서로 정렬 (500 → 1000 22T → 1000 17T)
       const maxAbs=Math.max(...ld.lossByProduct.map(p=>Math.abs(p.loss)),1);
       catalogSort(ld.lossByProduct,p=>p.key).forEach(p=>{
@@ -1257,7 +1259,7 @@ async function renderSummary(){
         const isLossP=p.loss>0;
         const pColor=lossDirColor(p.loss);
         const barW=Math.min(100,Math.abs(p.loss)/maxAbs*100);
-        const costTagW=isLossP?` <span style="font-size:9px;opacity:.85">≈ -${fmtManwon(lossCostWon(pid,p.loss))}</span>`:'';
+        const costTagW=isLossP?` <span style="font-size:9px;opacity:.85">≈ -${fmtManwon(lossCostWon(pid,p.loss,p.key))}</span>`:'';
         h+=`<div style="margin-bottom:6px;cursor:pointer" onclick="openLossLedger('${p.key}',true)" title="이 제품의 구간 장부 보기">`;
         h+=`<div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:2px"><span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${colorDot[color]||'#888'};margin-right:4px"></span>${prodName} ${color} <span style="color:var(--dim)">▸</span></span><span style="color:${pColor};font-weight:700">${isLossP?'':'+'}${(-p.loss).toLocaleString()}장 (${fmtLossRate(p.loss,p.rate)})${costTagW}</span></div>`;
         h+=`<div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden"><div style="height:100%;width:${barW}%;background:${pColor}"></div></div>`;
@@ -1536,10 +1538,12 @@ let delIdCounter=0;
 let orderInputs={};  // 발주서 입력 데이터 유지용
 let orderMonth=new Date().getMonth()+1;  // 발주서 월
 let orderYear=new Date().getFullYear();
-const ORDER_CL={'모던':'#9ca3af','마블':'#3b82f6','코튼':'#22c55e','베이지':'#d4a574','PU화이트':'#0ea5e9','애견매트':'#f97316'};
-// 발주서 양식 색상 (2026-12-07: 500 마블·코튼 발주 중단 → 제거 / 1000 22T PU화이트 · 1000 17T 애견매트 추가)
+const ORDER_CL={'모던':'#9ca3af','마블':'#3b82f6','코튼':'#22c55e','베이지':'#d4a574','PU화이트':'#0ea5e9','논슬립애견':'#f97316'};
+// 발주서 양식 색상 (2026-12-07: 500 마블·코튼 발주 중단 → 제거 / 1000 22T PU화이트 · 1000 17T 애견매트 추가 → 2026-12-19 명칭을 '논슬립애견'으로 통일)
 // ※ 발주서 전용 목록 — 재고조사·입고·종합 탭은 위쪽 PR.colors 를 씀
-const ORDER_COLORS={'500':['모던'],'1000_22':['모던','베이지','PU화이트'],'1000_17':['모던','베이지','애견매트']};
+const ORDER_COLORS={'500':['모던'],'1000_22':['모던','베이지','PU화이트'],'1000_17':['모던','베이지','논슬립애견']};
+// 12/7~12/19 사이에 '애견매트' 이름으로 임시저장·기록된 발주 칸을 새 이름 칸으로 옮겨 읽음
+function migrateOrderKeys(o){if(!o)return o;Object.keys(o).forEach(k=>{if(k.indexOf('_애견매트_')>=0){const nk=k.replace('_애견매트_','_논슬립애견_');if(o[nk]===undefined)o[nk]=o[k];delete o[k]}});return o}
 const ORDER_SHAPES={'500':['센터','사이드','코너','10T'],'1000_22':['센터','사이드','코너','10T'],'1000_17':['센터','사이드','코너']};
 
 // 현재 편집 중인 발주서 임시저장 키 (새로고침/탭이동 대비 · 월 무관 1개)
@@ -1554,7 +1558,7 @@ function initDefaultDeliveries(){
       const d=JSON.parse(saved);
       deliveries=d.deliveries||[];
       delIdCounter=d.delIdCounter||0;
-      orderInputs=d.orderInputs||{};
+      orderInputs=migrateOrderKeys(d.orderInputs||{});
       if(deliveries.length>0)return;
     }
   }catch(e){}
@@ -1664,7 +1668,7 @@ function loadOrderSnapshot(idx){
     const app=document.getElementById('app');if(app)app.innerHTML='';  // 현재 입력 무력화 → 덮어쓰기 방지
     deliveries=JSON.parse(JSON.stringify(snap.deliveries||[]));
     delIdCounter=snap.delIdCounter||deliveries.length;
-    orderInputs=JSON.parse(JSON.stringify(snap.orderInputs||{}));
+    orderInputs=migrateOrderKeys(JSON.parse(JSON.stringify(snap.orderInputs||{})));
     orderMonth=snap.month||orderMonth;
     orderYear=snap.year||orderYear;
     renderOrder();
