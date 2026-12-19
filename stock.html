@@ -46,10 +46,10 @@ body{font-family:'Pretendard Variable',-apple-system,sans-serif;background:var(-
 .ph-box{font-size:10px;color:var(--dim);margin-left:2px}
 .ph-sum{margin-left:auto;font-size:13px;font-weight:800;color:var(--accent)}
 .g{background:var(--card);border:.5px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:4px}
-.g-hd{display:grid;grid-template-columns:54px repeat(4,1fr);border-bottom:.5px solid var(--border)}
+.g-hd{display:grid;grid-template-columns:var(--cl-w,54px) repeat(4,1fr);border-bottom:.5px solid var(--border)}
 .g-hd div{padding:7px 0;text-align:center;font-size:10px;font-weight:700;color:var(--dim)}
 .g-hd div:first-child{text-align:left;padding-left:10px}
-.g-row{display:grid;grid-template-columns:54px repeat(4,1fr);align-items:center;border-bottom:.5px solid rgba(255,255,255,.03)}
+.g-row{display:grid;grid-template-columns:var(--cl-w,54px) repeat(4,1fr);align-items:center;border-bottom:.5px solid rgba(255,255,255,.03)}
 .g-row:last-child{border-bottom:none}
 .cl{padding:7px 0 7px 10px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px;white-space:nowrap}
 .cd{width:6px;height:6px;border-radius:50%;flex-shrink:0}
@@ -242,6 +242,16 @@ const PR=[
   {id:'1000_17',name:'1000매트',badge:'17T',bpb:6,bpp:14,colors:['모던','베이지','논슬립애견']}    // 2026-12-19 논슬립 애견매트 추가 (스케줄 코드 논슬립애견1m17 · 1박스 6장)
 ];
 // ⬇️ PR에서 자동 파생 — 손으로 관리하는 파레트 상수를 없앰 (발주탭·종합탭이 항상 같은 값 사용)
+// 📏 입력 표의 색상 이름 칸 너비 = 가장 긴 색상 이름에 맞춤 (예전엔 54px 고정이라 'PU화이트'·'논슬립애견'이 잘림)
+//    이름을 추가·변경해도 자동으로 맞춰짐. 왼쪽 여백 10 + 점 6 + 간격 4 + 글자 + 여유 6 (--cl-w: 재고조사·입고·출고 입력 표 / --nm-w: 종합 표)
+(function fitColorLabelCol(){
+  try{
+    const cv=document.createElement('canvas').getContext('2d');cv.font='700 12px "Pretendard Variable",-apple-system,sans-serif';
+    let mx=0;PR.forEach(p=>p.colors.forEach(c=>{mx=Math.max(mx,cv.measureText(c).width,c.length*12*(/^[\x00-\x7f]+$/.test(c)?0.62:1))}));  // 폰트 로드 전이어도 모자라지 않게 한글 1자=12px로 하한
+    document.documentElement.style.setProperty('--cl-w',Math.max(54,Math.ceil(26+mx))+'px');
+    document.documentElement.style.setProperty('--nm-w',Math.max(48,Math.ceil(28+mx))+'px');   // 종합 탭 실시간 재고 표: 점 10 + 글자 + 경고 표시(🔴) 18
+  }catch(e){}
+})();
 const BPP=Object.fromEntries(PR.map(p=>[p.id,p.bpp]));        // 1파레트당 박스수
 // ⬇️ 재고표와 같은 순서(500 모던·마블·코튼 → 1000 22T 모던·베이지·PU화이트 → 1000 17T 모던·베이지·논슬립애견)로 정렬하는 헬퍼
 const CATALOG_ORDER=(()=>{const m={};let i=0;PR.forEach(p=>p.colors.forEach(c=>{m[p.id+'_'+c]=i++}));return m})();
@@ -973,7 +983,9 @@ async function renderSummary(){
   // 📤 출고·이동 컬럼은 서버가 out/transferIn을 보내고 값이 있을 때만 표시 (구버전 서버·기록 없음 → 기존 표 그대로)
   const hasOut=Object.values(cr).some(d=>(d.out||0)>0),hasTin=Object.values(cr).some(d=>(d.transferIn||0)>0);
   const showOutCol=hasOut||hasTin;
-  const gridCols=showOutCol?'1fr repeat(5,minmax(38px,auto)) minmax(34px,auto) minmax(56px,auto)':'1fr repeat(4,minmax(40px,auto)) minmax(34px,auto) minmax(56px,auto)';
+  // 이름 칸은 가장 긴 색상 이름(+경고 표시)이 한 줄에 들어가는 너비를 보장 — 예전 '1fr'은 좁은 폰에서 한 글자 폭까지 줄어 '모던'도 세로로 꺾였음
+  //   숫자 칸은 내용만큼 넓어지되 좁을 땐 최소 폭까지 줄어듦 (360px 폰 · 출고 칸 있을 때도 한 줄)
+  const gridCols=showOutCol?'minmax(var(--nm-w,48px),1fr) repeat(5,minmax(30px,auto)) minmax(28px,auto) minmax(44px,auto)':'minmax(var(--nm-w,48px),1fr) repeat(4,minmax(36px,auto)) minmax(30px,auto) minmax(50px,auto)';
   // 📒 일별 흐름 장부 데이터 (usedList·incoming·outgoingList → 날짜별 이벤트)
   if(sd&&!sd.error)buildLedger(sd);else ledgerData=null;
   // 📒 구간 장부 데이터 (지난 실사 → 이번 실사 · 로스율 카드 안) + 미제출 장소 기록
@@ -1027,7 +1039,7 @@ async function renderSummary(){
       h+=`</div>`;
     });
     h+=`</div></div>`;
-    h+=`<div style="display:grid;grid-template-columns:${gridCols};padding:6px 14px;font-size:10px;border-bottom:.5px solid var(--border);text-align:right"><span></span><span style="color:var(--dim)">실사</span><span style="color:var(--orange)">+입고</span><span style="color:var(--red)">-사용</span>${showOutCol?'<span style="color:#c084fc">-출고</span>':''}<span style="color:var(--accent);font-weight:700">= 현재</span><span style="color:var(--dim)">파레트</span><span style="color:var(--accent);font-weight:700">7일후</span></div>`;
+    h+=`<div style="display:grid;grid-template-columns:${gridCols};padding:6px 14px;font-size:${showOutCol?9:10}px;border-bottom:.5px solid var(--border);text-align:right;white-space:nowrap"><span></span><span style="color:var(--dim)">실사</span><span style="color:var(--orange)">+입고</span><span style="color:var(--red)">-사용</span>${showOutCol?'<span style="color:#c084fc">-출고</span>':''}<span style="color:var(--accent);font-weight:700">= 현재</span><span style="color:var(--dim)">파레트</span><span style="color:var(--accent);font-weight:700">7일후</span></div>`;
     if(ledgerData&&ledgerData.listOK)h+=`<div style="padding:2px 14px 4px;font-size:9px;color:var(--dim);text-align:right">-사용 숫자를 누르면 그 제품의 날짜별 시공 내역이 아래 장부에 펼쳐져요</div>`;
     
     prodOrder.forEach(pid=>{
@@ -1052,7 +1064,7 @@ async function renderSummary(){
         const afterColor=danger?'var(--red)':(warn?'var(--orange)':'var(--accent)');
         const flag=danger?' 🔴':(warn?' 🟠':'');
         h+=`<div title="${danger?'예약만으로 7일 내 부족':(warn?'2주 내 소진 예상 — 발주 필요 (리드타임 13일)':'')}" style="display:grid;grid-template-columns:${gridCols};padding:3px 14px;font-size:12px;text-align:right;align-items:center;${rowBg}border-radius:6px">`;
-        h+=`<span style="text-align:left"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${CL[c]||'#888'};margin-right:4px"></span>${c}${flag}</span>`;
+        h+=`<span style="text-align:left;white-space:nowrap"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${CL[c]||'#888'};margin-right:4px"></span>${c}${flag}</span>`;
         h+=`<span style="color:var(--dim)">${d.survey.toLocaleString()}</span>`;
         const tin=d.transferIn||0,outQ=d.out||0;
         h+=`<span style="color:var(--orange)">${d.incoming>0?'+'+d.incoming.toLocaleString():''}${tin>0?`<br><span style="font-size:9px;color:#c084fc" title="다른 지역에서 이동해 들어온 물량">⇄+${tin.toLocaleString()}</span>`:''}</span>`;
