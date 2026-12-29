@@ -87,7 +87,7 @@
    v18 (2026-09-20f) 제출하면 그 기록이 들어간 날짜의 카드로 화면이 따라감 — 15시 이후 출고는 다음 영업일 카드에 들어가서, 오늘 카드만 보면 '출고가 안 된 것'처럼 보이던 문제 */
 (function(){
 'use strict';
-const IO_VER='2026.12.19a';
+const IO_VER='2026.12.19b';
 const IO_BETA=/\/beta\//.test(location.pathname); // 🧪 베타: my.dolbommat.com/beta/… 에서 열면 Firebase는 *_beta 노드, 시트·드라이브 전송 없음, 대기함도 분리 — 실데이터 안 건드림
 const RK=/scheduler-gg/i.test(location.pathname)?'gg':'bs';
 const RN=RK==='gg'?'경기':'부산';
@@ -100,16 +100,17 @@ const JPG_Q=0.76;
 const LATE_MIN=30;        // 사진 시각과 제출 시각 차이 경고(분)
 
 // 재고표 순서. per=박스당 장수, per10=10T 박스당 장수. pid/col = 재고조사(Firebase inventory) 키 매칭용
+// g = 제품 선택 목록의 묶음 제목 — 묶음이 바뀌는 곳에 구분선이 생김 (2026-12-19: 1M을 22T·17T로 나눔)
 const PRODUCTS=[
   {k:'500 모던',    g:'500매트', c:'모던',   per:12, per10:24, cls:'modern', pid:'500',     col:'모던'},
   {k:'500 마블',    g:'500매트', c:'마블',   per:12, per10:24, cls:'marble', pid:'500',     col:'마블'},
   {k:'500 코튼',    g:'500매트', c:'코튼',   per:12, per10:24, cls:'cotton', pid:'500',     col:'코튼'},
-  {k:'1M 22T 모던', g:'1M 매트', c:'22T 모던',   per:4,  per10:8,  cls:'modern', pid:'1000_22', col:'모던'},
-  {k:'1M 22T 베이지',g:'1M 매트',c:'22T 베이지', per:4,  per10:8,  cls:'beige',  pid:'1000_22', col:'베이지'},
-  {k:'1M 22T PU화이트',g:'1M 매트',c:'22T PU화이트',per:4, per10:8,  cls:'pu',     pid:'1000_22', col:'PU화이트'},   // 2026-12-19 PU 시그니처 화이트 (스케줄 코드 PU화이트1m22)
-  {k:'1M 17T 모던', g:'1M 매트', c:'17T 모던',   per:6,  per10:8,  cls:'modern', pid:'1000_17', col:'모던'},
-  {k:'1M 17T 베이지',g:'1M 매트',c:'17T 베이지', per:6,  per10:8,  cls:'beige',  pid:'1000_17', col:'베이지'},
-  {k:'1M 17T 논슬립애견',g:'1M 매트',c:'17T 논슬립애견',per:6,per10:8, cls:'dog',    pid:'1000_17', col:'논슬립애견'}  // 2026-12-19 논슬립 애견매트 (스케줄 코드 논슬립애견1m17 · 1박스 6장)
+  {k:'1M 22T 모던', g:'1M 매트 22T', c:'22T 모던',   per:4,  per10:8,  cls:'modern', pid:'1000_22', col:'모던'},
+  {k:'1M 22T 베이지',g:'1M 매트 22T',c:'22T 베이지', per:4,  per10:8,  cls:'beige',  pid:'1000_22', col:'베이지'},
+  {k:'1M 22T PU화이트',g:'1M 매트 22T',c:'22T PU화이트',per:4, per10:8,  cls:'pu',     pid:'1000_22', col:'PU화이트'},   // 2026-12-19 PU 시그니처 화이트 (스케줄 코드 PU화이트1m22)
+  {k:'1M 17T 모던', g:'1M 매트 17T', c:'17T 모던',   per:6,  per10:8,  cls:'modern', pid:'1000_17', col:'모던'},
+  {k:'1M 17T 베이지',g:'1M 매트 17T',c:'17T 베이지', per:6,  per10:8,  cls:'beige',  pid:'1000_17', col:'베이지'},
+  {k:'1M 17T 논슬립애견',g:'1M 매트 17T',c:'17T 논슬립애견',per:6,per10:8, cls:'dog',    pid:'1000_17', col:'논슬립애견'}  // 2026-12-19 논슬립 애견매트 (스케줄 코드 논슬립애견1m17 · 1박스 6장)
 ];
 const PART=[{k:'c',n:'센터'},{k:'s',n:'사이드'},{k:'k',n:'코너'},{k:'t',n:'10T'}];
 const REASONS=['현장 절단·파손','고객 무상 추가','시공보고 수정 필요','입력 실수','차에 남김','기타'];
