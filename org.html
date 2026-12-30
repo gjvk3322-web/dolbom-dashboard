@@ -647,7 +647,6 @@
   .mr-table td{padding:5px 6px;vertical-align:middle}
   .mr-table td.no{text-align:center;color:var(--muted);width:40px;font-weight:700}
   .mr-table td.nm{font-weight:700;font-size:13px;padding-left:12px;white-space:nowrap}
-  .mr-table td.u{text-align:center;color:var(--muted);font-size:12px;width:52px}
   .mr-table td.dl{font-size:12px;text-align:center;white-space:nowrap;color:#5B6763}
   .mr-table textarea,.mr-table input,.mr-box textarea{border:1px solid transparent;background:transparent;padding:7px 8px;border-radius:8px;line-height:1.5;font-size:13.5px}
   .mr-table textarea,.mr-box textarea{min-height:36px;resize:none;overflow:hidden;display:block}
@@ -656,9 +655,15 @@
   .mr-table textarea:disabled,.mr-table input:disabled,.mr-box textarea:disabled{color:var(--text);-webkit-text-fill-color:var(--text);opacity:1;border-color:transparent;background:transparent}
   .mr-table tbody tr:hover td{background:transparent}
   .mr-table input.mr-num{text-align:right;font-variant-numeric:tabular-nums}
-  .mr-table input.mr-auto{background:#F1FBF6;color:var(--accent-deep);font-weight:600}
+  .mr-kv{display:flex;align-items:center;border:1px solid transparent;border-radius:8px;font-size:13.5px}
+  .mr-kv:hover{border-color:#DDE5E1}
+  .mr-kv:focus-within{background:#fff !important;border-color:var(--accent);box-shadow:0 0 0 3px var(--tint)}
+  .mr-table .mr-kv input,.mr-table .mr-kv input:hover,.mr-table .mr-kv input:focus{flex:1;min-width:0;border-color:transparent;background:transparent;box-shadow:none;color:inherit;font-weight:inherit;padding:7px 2px 7px 8px}
+  .mr-kv i{font-style:normal;font-size:12px;padding-right:9px;opacity:.72;white-space:nowrap}
+  .mr-kv.empty i{display:none}
+  .mr-kv.mr-auto{background:#F1FBF6;color:var(--accent-deep);font-weight:600}
+  .mr-kv.mr-auto.mr-warn{background:#FCF6E9;color:#8A6212}
   .mr-src{display:block;text-align:right;font-size:10px;color:#9AA5A0;padding:0 8px 2px;height:13px;line-height:13px}
-  .mr-table input.mr-auto.mr-warn{background:#FCF6E9;color:#8A6212}
   .mr-src.warn{color:#B8791A;font-weight:700}
   .mr-ro{padding:7px 8px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
   .mr-ro small{display:block;color:#9AA5A0;font-size:10.5px;margin-top:2px}
@@ -5635,17 +5640,18 @@ const MR_KPI = {
     { k:"adCost",  name:"총 광고비",            unit:"원", neutral:true, auto:"budget" },
     { k:"inquiry", name:"신규 문의 수",          unit:"건", auto:"api" },
     { k:"sample",  name:"샘플 발송 수",          unit:"건", auto:"samples" },
-    { k:"reserve", name:"실측 예약 수",          unit:"건", auto:"reservations" },
-    { k:"inqRate", name:"문의→실측 예약률",      unit:"%",  calc:["reserve","inquiry",100] },
-    { k:"smpRate", name:"샘플→실측 전환율",      unit:"%",  auto:"cohort" },
+    { k:"reserve", name:"예약 건수",             unit:"건", auto:"reservations" },
+    { k:"installs", name:"시공 완료 건수",       unit:"건", auto:"installsAll" },
+    { k:"inqRate", name:"문의→예약률",           unit:"%",  calc:["reserve","inquiry",100] },
+    { k:"smpRate", name:"샘플→예약 전환율",      unit:"%",  auto:"cohort" },
     { k:"cpl",     name:"문의당 광고비(CPL)",    unit:"원", lower:true, calc:["adCost","inquiry",1] }
   ],
   cs: [
     { k:"assigned",  name:"신규 상담 배정 건수",  unit:"건", auto:"api" },
     { k:"callback",  name:"전화 콜백률",          unit:"%",  auto:"api" },
-    { k:"reserve",   name:"실측 예약 수",         unit:"건", auto:"reservations" },
-    { k:"consRate",  name:"상담→실측 예약률",     unit:"%",  calc:["reserve","assigned",100] },
-    { k:"recontact", name:"재접촉→실측 예약률",   unit:"%",  auto:"api" },
+    { k:"reserve",   name:"예약 건수",            unit:"건", auto:"reservations" },
+    { k:"consRate",  name:"상담→예약률",          unit:"%",  calc:["reserve","assigned",100] },
+    { k:"recontact", name:"재접촉→예약률",        unit:"%",  auto:"api" },
     { k:"cancel",    name:"예약 취소율",          unit:"%",  lower:true, auto:"api" },
     { k:"complaint", name:"고객 불만 접수 건수",  unit:"건", lower:true }
   ],
@@ -5664,9 +5670,9 @@ const MR_KPI = {
 /* 자동값 출처 안내(작성 기준 화면·monthlyKpi API가 없을 때의 툴팁). API가 있으면 API가 준 계산 내역을 툴팁에 씁니다. */
 const MR_SRC = {
   budget:"'광고비' 시트 탭의 해당 월 합계 (없으면 마케팅 예산 탭 지출 합계)", samples:"샘플접수 탭 · 발송일이 해당 월인 발송완료 건", reservations:"시공스케줄 · 접수일이 해당 월인 시공 예약 (대시보드 월 예약 접수와 같은 기준)",
-  installs:"시공스케줄 · 시공일이 해당 월인 오전/오후 일정, 지역별 (대시보드 월 시공과 같은 기준)", cohort:"샘플 전환 추이 · 해당 월 샘플 접수 고객 중 이후 예약한 비율"
+  installs:"시공스케줄 · 시공일이 해당 월인 오전/오후 일정, 지역별 (대시보드 월 시공과 같은 기준)", installsAll:"경기 + 부산 시공 완료 건수 합계 (대시보드 월 시공과 같은 기준)", cohort:"샘플 전환 추이 · 해당 월 샘플 접수 고객 중 이후 예약한 비율"
 };
-const MR_SRC_LEGACY = { budget:"마케팅 예산 탭 · 해당 월 지출 합계", samples:"대시보드 월 샘플 접수 (monthStats)", reservations:"대시보드 월 예약 접수 (monthStats)", installs:"대시보드 월 시공 · 지역별 (monthStats)", cohort:"샘플 전환 추이 · 해당 월 접수 고객의 예약률 (sampleCohort)" };
+const MR_SRC_LEGACY = { budget:"마케팅 예산 탭 · 해당 월 지출 합계", samples:"대시보드 월 샘플 접수 (monthStats)", reservations:"대시보드 월 예약 접수 (monthStats)", installs:"대시보드 월 시공 · 지역별 (monthStats)", installsAll:"대시보드 월 시공 · 전체 (monthStats)", cohort:"샘플 전환 추이 · 해당 월 접수 고객의 예약률 (sampleCohort)" };
 const MR_ST = { none:"미작성", draft:"작성 중", submitted:"팀장 검토 대기", reviewed:"대표 승인 대기", approved:"승인 완료" };
 const MR_ST_MEET = { none:"미작성", draft:"작성 중", submitted:"대표 승인 대기", reviewed:"대표 승인 대기", approved:"승인 완료" };
 
@@ -5755,8 +5761,12 @@ const mrBudgetOf = ym => { const s = entries((data || {}).budgetSpend).filter(x 
 function mrAutoInfo(key, kd, ym){
   const K = mrApi.kpi[ym], T = mrTeam(key);
   if (K && K.ok){
+    if (kd.auto === "installsAll"){
+      const g = (K.teams.gg || {}).installs, b = (K.teams.bs || {}).installs;
+      return (mrHas(g) && mrHas(b)) ? { v:Number(g) + Number(b), tip:`경기 ${g}건 + 부산 ${b}건 (시공일이 해당 월인 오전/오후 일정 · 대시보드 월 시공과 같은 기준)`, warn:false } : { v:null, tip:"", warn:false };
+    }
     const v = (K.teams[key] || {})[kd.k], tip = ((K.detail[key] || {})[kd.k]) || "";
-    if (v !== null && v !== undefined && !isNaN(Number(v))) return { v:Number(v), tip, warn:/^⚠/.test(tip) };
+    if (v !== null && v !== undefined && !isNaN(Number(v))) return { v:Number(v), tip, warn:/^⚠/.test(tip), soft:/아직 오르는 중/.test(tip) };
     if (kd.k === "adCost"){ const b = mrBudgetOf(ym); if (b !== null) return { v:b, tip:"'광고비' 시트 탭에 기록이 없어 마케팅 예산 탭의 해당 월 지출 합계를 넣었습니다 (광고 외 지출이 섞일 수 있음)", warn:true }; }
     return { v:null, tip, warn:false };
   }
@@ -5767,6 +5777,7 @@ function mrAutoInfo(key, kd, ym){
     case "samples": v = ok ? st.samples : null; break;
     case "reservations": v = ok ? st.reservations : null; break;
     case "installs": v = ok ? (st.installs[T.region] === undefined ? null : st.installs[T.region]) : null; break;
+    case "installsAll": v = ok ? st.installs.total : null; break;
     case "cohort": { const c = mrCohortOf(ym); v = (c && c.sample > 0 && mrHas(c.reserveRate)) ? Number(c.reserveRate) : null; break; }
   }
   return { v:(v === null || v === undefined || isNaN(v)) ? null : v, tip:MR_SRC_LEGACY[kd.auto] || "", warn:false };
@@ -5781,7 +5792,7 @@ function mrEff(key, ym, k, col){
   if (col === "prev"){
     if (mrHas(cell.prev) && (locked || !cell.prevSrc || cell.prevSrc === "manual")) return { v:cell.prev, src:cell.prevSrc || "manual" };
     const p = mrEff(key, mrPrevYm(ym), k, "cur");
-    if (mrHas(p.v)) return { v:p.v, src: mrRep(mrPrevYm(ym), key) ? "carry" : p.src, tip:p.tip, warn:p.warn };
+    if (mrHas(p.v)) return { v:p.v, src: mrRep(mrPrevYm(ym), key) ? "carry" : p.src, tip:p.tip, warn:p.warn, soft:p.soft };
     if (kd.calc){
       const a = mrNum(mrEff(key, ym, kd.calc[0], "prev").v), b = mrNum(mrEff(key, ym, kd.calc[1], "prev").v);
       if (a !== null && b) return { v:a / b * kd.calc[2], src:"calc" };
@@ -5789,20 +5800,23 @@ function mrEff(key, ym, k, col){
     return { v: mrHas(cell.prev) ? cell.prev : "", src:cell.prevSrc || "" };
   }
   if (mrHas(cell.cur) && (locked || !cell.curSrc || cell.curSrc === "manual")) return { v:cell.cur, src:cell.curSrc || "manual" };
-  if (kd.auto){ const a = mrAutoInfo(key, kd, ym); if (a.v !== null) return { v:a.v, src:"auto", tip:a.tip, warn:a.warn }; }
+  if (kd.auto){ const a = mrAutoInfo(key, kd, ym); if (a.v !== null) return { v:a.v, src:"auto", tip:a.tip, warn:a.warn, soft:a.soft }; }
   if (kd.calc){
     const a = mrNum(mrEff(key, ym, kd.calc[0], "cur").v), b = mrNum(mrEff(key, ym, kd.calc[1], "cur").v);
     if (a !== null && b) return { v:a / b * kd.calc[2], src:"calc" };
   }
   return { v: mrHas(cell.cur) ? cell.cur : "", src:cell.curSrc || "" };
 }
+/* 당월 값이 아직 집계 중(샘플 전환 코호트 30일 미경과)이면 전월과의 증감 비교를 보류 */
+const mrDeltaOf = (kd, p, c, target) => (c.soft && c.src === "auto") ? { html:'<span class="hint">30일 지나야 확정</span>', text:"집계 중" } : mrDelta(kd, p.v, c.v, target);
+const mrUnitVal = (v, kd, src) => { const t = mrFmtVal(v, kd, src); return t ? t + kd.unit : ""; };   // "443건" · "29.1%"
 function mrDelta(kd, prev, cur, target){
   const p = mrNum(prev), c = mrNum(cur), t = mrNum(target), html = [], text = [];
   const f = n => { const a = Math.abs(n); return (kd.unit === "%" || kd.unit === "시간" || kd.dec) ? (Math.round(a * 10) / 10).toLocaleString() : Math.round(a).toLocaleString(); };
   if (p !== null && c !== null){
     const d = c - p, arrow = d > 0 ? "▲" : d < 0 ? "▼" : "–";
     const pct = (p !== 0 && kd.unit !== "%") ? " (" + (d > 0 ? "+" : "") + (d / Math.abs(p) * 100).toFixed(1) + "%)" : "";
-    const body = d === 0 ? "변동 없음" : arrow + " " + f(d) + (kd.unit === "%" ? "%p" : "") + pct;
+    const body = d === 0 ? "변동 없음" : arrow + " " + f(d) + (kd.unit === "%" ? "%p" : kd.unit) + pct;
     const cls = (d === 0 || kd.neutral) ? "" : ((kd.lower ? d < 0 : d > 0) ? "mr-up" : "mr-down");
     html.push(`<span class="${cls}">${body}</span>`); text.push(body);
   }
@@ -5837,8 +5851,10 @@ function mrFieldUpdates(el){
   const v = el.value.trim();
   if (el.dataset.k){
     const col = el.dataset.col, base = "kpi/" + el.dataset.k + "/";
-    if (col === "target" || col === "note") return { [base + col]: v };
-    return { [base + col]: v, [base + col + "Src"]: v ? "manual" : null };
+    if (col === "note") return { [base + col]: v };
+    const n = v.replace(/[^0-9.,\-]/g, "");               // 단위는 화면이 붙이므로 숫자만 저장 ("450건" → "450")
+    if (col === "target") return { [base + col]: n };
+    return { [base + col]: n, [base + col + "Src"]: n ? "manual" : null };
   }
   return { [el.dataset.p]: v };
 }
@@ -5956,19 +5972,21 @@ function mrReportHtml(key){
   }).join("");
 
   const srcTag = { auto:"자동", calc:"계산", carry:"전월 보고" };
+  const kBox = (kd, col, val, cls, title) => `<div class="mr-kv ${cls} ${val === "" ? "empty" : ""}" title="${esc(title)}"><input class="mr-num" data-key="${key}" data-ym="${mrYm}" data-k="${kd.k}" data-col="${col}" inputmode="decimal" value="${esc(val)}" ${dis ? "disabled" : ""}><i>${kd.unit}</i></div>`;
   const kIn = (kd, col, e) => {
-    const autoCls = (e.src && e.src !== "manual" && mrHas(e.v)) ? "mr-auto" : "";
-    const warn = !!(autoCls && e.warn && e.src !== "carry");
+    const auto = !!(e.src && e.src !== "manual" && mrHas(e.v));
+    const flag = (auto && e.src !== "carry") ? (e.warn ? "확인 필요" : e.soft ? "집계 중" : "") : "";
     const title = e.src === "auto" ? (e.tip || MR_SRC[kd.auto] || "") : e.src === "calc" ? "공식 자동 계산" : e.src === "carry" ? "전월 보고서의 당월 값" : "";
-    return `<input class="mr-num ${autoCls} ${warn ? "mr-warn" : ""}" data-key="${key}" data-ym="${mrYm}" data-k="${kd.k}" data-col="${col}" inputmode="decimal" value="${esc(mrFmtVal(e.v, kd, e.src))}" title="${esc(title)}" ${dis ? "disabled" : ""}><span class="mr-src ${warn ? "warn" : ""}">${autoCls ? (srcTag[e.src] || "") + (warn ? " · 확인 필요" : "") : ""}</span>`;
+    return kBox(kd, col, mrFmtVal(e.v, kd, e.src), (auto ? "mr-auto" : "") + (flag ? " mr-warn" : ""), title) +
+      `<span class="mr-src ${flag ? "warn" : ""}">${auto ? (srcTag[e.src] || "") + (flag ? " · " + flag : "") : ""}</span>`;
   };
   const s2 = mrKpis(key).map(kd => {
     const p = mrEff(key, mrYm, kd.k, "prev"), c = mrEff(key, mrYm, kd.k, "cur"), cell = (rep.kpi || {})[kd.k] || {};
-    return `<tr><td class="nm">${kd.name}</td><td class="u">${kd.unit}</td>
-      <td style="width:128px">${kIn(kd, "prev", p)}</td>
-      <td style="width:128px">${kIn(kd, "cur", c)}</td>
-      <td style="width:128px"><input class="mr-num" data-key="${key}" data-ym="${mrYm}" data-k="${kd.k}" data-col="target" inputmode="decimal" value="${esc(cell.target || "")}" ${dis ? "disabled" : ""}><span class="mr-src"></span></td>
-      <td class="dl" style="width:150px">${mrDelta(kd, p.v, c.v, cell.target).html}</td>
+    return `<tr><td class="nm">${kd.name}</td>
+      <td style="width:150px">${kIn(kd, "prev", p)}</td>
+      <td style="width:150px">${kIn(kd, "cur", c)}</td>
+      <td style="width:150px">${kBox(kd, "target", String(cell.target || ""), "", "")}<span class="mr-src"></span></td>
+      <td class="dl" style="width:170px">${mrDeltaOf(kd, p, c, cell.target).html}</td>
       <td><textarea rows="1" data-key="${key}" data-ym="${mrYm}" data-k="${kd.k}" data-col="note" ${dis ? "disabled" : ""}>${esc(cell.note || "")}</textarea></td></tr>`;
   }).join("");
   const stCur = mrApi.kpi[mrYm], thisYm = mrYmOf(new Date());
@@ -5989,9 +6007,9 @@ function mrReportHtml(key){
     </div>
     ${mrH("1. 전월 중점 추진계획 이행 결과", "전월 보고서의 익월 추진계획을 그대로 이월")}
     ${wrap(`<th>No</th><th style="width:22%">추진 과제</th><th style="width:16%">목표·기준</th><th style="width:16%">실적</th><th style="width:90px">달성률</th><th>차이 원인 및 조치</th>`, s1)}
-    ${mrH("2. 핵심 성과지표(KPI) 현황", "전월·당월·목표는 같은 단위와 기준일 사용", ` · <span id="mrAutoHint">${autoHint}</span>${dis ? "" : ` <button class="mini-btn" data-act="refreshAuto">자동값 새로고침</button>`}`)}
-    ${wrap(`<th style="text-align:left;padding-left:12px">지표명</th><th>단위</th><th>전월</th><th>당월</th><th>목표</th><th>증감·달성률</th><th>원인 및 해석</th>`, s2)}
-    <div class="hint" style="margin-top:6px">초록 칸은 자동으로 채운 값입니다. 숫자를 직접 입력하면 그 값이 우선하고, 지우면 자동값으로 돌아갑니다. 칸에 마우스를 올리면 어떻게 계산했는지 보입니다. 주황 칸은 원본 데이터를 확인해야 하는 값입니다.</div>
+    ${mrH("2. 핵심 성과지표(KPI) 현황", "전월·당월·목표는 같은 기준일 사용", ` · <span id="mrAutoHint">${autoHint}</span>${dis ? "" : ` <button class="mini-btn" data-act="refreshAuto">자동값 새로고침</button>`}`)}
+    ${wrap(`<th style="text-align:left;padding-left:12px">지표명</th><th>전월</th><th>당월</th><th>목표</th><th>증감·달성률</th><th>원인 및 해석</th>`, s2)}
+    <div class="hint" style="margin-top:6px">초록 칸은 자동으로 채운 값입니다. 숫자를 직접 입력하면 그 값이 우선하고, 지우면 자동값으로 돌아갑니다. 칸에 마우스를 올리면 어떻게 계산했는지 보입니다. 주황 칸은 원본 데이터 확인이 필요하거나 아직 집계 중인 값입니다. 단위는 자동으로 붙으니 숫자만 입력하면 됩니다.</div>
     ${mrH("3. 주요 성과", "최대 2건 · 성과 근거와 성공 요인을 함께 기재")}
     ${wrap(`<th>No</th><th style="width:36%">주요 성과</th><th style="width:27%">성과 근거(수치)</th><th>성공 요인</th>`, s3)}
     ${mrH("4. 주요 이슈 및 개선 조치", "사실·원인·조치·책임자를 연결하여 작성")}
@@ -6094,12 +6112,12 @@ function mrTrendHtml(){
     return `<svg class="mr-spark" width="${W}" height="${H}"><polyline points="${pts.map(xy).join(" ")}" fill="none" stroke="#00B173" stroke-width="1.6"/><circle cx="${last[0]}" cy="${last[1]}" r="2.4" fill="#00915E"/></svg>`;
   };
   const rows = mrKpis(key).map(kd => {
-    const cells = months.map(ym => { const rep = mrRep(ym, key); if (!rep) return { t:"", n:null }; const e = mrEff(key, ym, kd.k, "cur"); return { t: mrFmtVal(e.v, kd, e.src), n: mrNum(e.v) }; });
-    const tg = (((mrRep(mrYm, key) || {}).kpi || {})[kd.k] || {}).target || "";
-    return `<tr><td><b>${kd.name}</b></td><td class="hint">${kd.unit}</td>${cells.map(c => `<td style="text-align:right;font-variant-numeric:tabular-nums">${c.t ? esc(c.t) : '<span class="hint">–</span>'}</td>`).join("")}<td style="text-align:right">${esc(tg)}</td><td>${spark(cells.map(c => c.n))}</td></tr>`;
+    const cells = months.map(ym => { const rep = mrRep(ym, key); if (!rep) return { t:"", n:null }; const e = mrEff(key, ym, kd.k, "cur"); return { t: mrUnitVal(e.v, kd, e.src), n: mrNum(e.v) }; });
+    const tg0 = (((mrRep(mrYm, key) || {}).kpi || {})[kd.k] || {}).target || "", tg = tg0 ? tg0 + kd.unit : "";
+    return `<tr><td><b>${kd.name}</b></td>${cells.map(c => `<td style="text-align:right;font-variant-numeric:tabular-nums">${c.t ? esc(c.t) : '<span class="hint">–</span>'}</td>`).join("")}<td style="text-align:right">${esc(tg)}</td><td>${spark(cells.map(c => c.n))}</td></tr>`;
   }).join("");
   return `<div class="mr-tabs">${chips}</div>
-    <div class="table-wrap"><table><thead><tr><th>지표</th><th>단위</th>${months.map(ym => `<th style="text-align:right">${ym.slice(2).replace("-", ".")}</th>`).join("")}<th style="text-align:right">${mrYm.slice(5)}월 목표</th><th>추이</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>지표</th>${months.map(ym => `<th style="text-align:right">${ym.slice(2).replace("-", ".")}</th>`).join("")}<th style="text-align:right">${mrYm.slice(5)}월 목표</th><th>추이</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="hint" style="margin-top:8px">보고서가 저장된 달만 표시됩니다 · 위쪽 ◀ ▶로 기준 월을 옮기면 그 달까지 6개월을 보여 줍니다.</div>`;
 }
 
@@ -6112,25 +6130,25 @@ function mrGuideHtml(){
     <h3>2. 작성 기준</h3>
     <div class="table-wrap"><table><tbody>
       <tr><td style="width:150px"><b>전월 계획 이행</b></td><td>지난달 확정한 추진계획을 그대로 옮기고, 실적·달성률·미달 원인·후속조치를 작성</td></tr>
-      <tr><td><b>핵심지표(KPI)</b></td><td>전월·당월·목표를 같은 단위로 작성하고, 숫자가 변한 원인을 간단히 설명</td></tr>
+      <tr><td><b>핵심지표(KPI)</b></td><td>전월·당월·목표를 같은 기준으로 작성하고, 숫자가 변한 원인을 간단히 설명 (단위는 화면이 붙이므로 숫자만 입력)</td></tr>
       <tr><td><b>주요 성과</b></td><td>최대 2건만 선정하고, 성과를 뒷받침하는 수치와 성공 요인을 함께 작성</td></tr>
       <tr><td><b>주요 이슈</b></td><td>문제의 사실, 발생 원인, 개선조치, 담당자, 완료예정일을 한 줄로 연결</td></tr>
       <tr><td><b>익월 추진계획</b></td><td>3건 이내로 작성하고, 목표 또는 완료 기준이 측정 가능하도록 설정</td></tr>
       <tr><td><b>협조·결정 요청</b></td><td>타 부서가 해야 할 일과 대표가 결정해야 할 일을 구분하여 작성</td></tr>
     </tbody></table></div>
     <h3>3. KPI 계산 공식</h3>
-    ${li(["문의→실측 예약률 = 실측 예약 수 ÷ 신규 문의 수 × 100", "샘플→실측 전환율 = 기준기간 내 샘플 발송 고객 중 실측 예약 고객 비율", "상담→실측 예약률 = 실측 예약 수 ÷ 신규 상담 배정 건수 × 100", "문의당 광고비(CPL) = 총 광고비 ÷ 신규 문의 수", "예약 취소율 = 그 달 취소된 시공 예약 ÷ 그 달 접수된 시공 예약(취소 포함) × 100", "전화 콜백률 = 콜백 완료 ÷ 놓친 전화 × 100", "AS 발생률 = AS 접수 건수 ÷ 시공 완료 건수 × 100", "자재 로스율 = 로스 수량 ÷ 총 투입 수량 × 100"])}
+    ${li(["문의→예약률 = 예약 건수 ÷ 신규 문의 수 × 100", "샘플→예약 전환율 = 해당 월에 샘플을 신청한 고객 중 이후 예약한 고객 비율", "상담→예약률 = 예약 건수 ÷ 신규 상담 배정 건수 × 100", "문의당 광고비(CPL) = 총 광고비 ÷ 신규 문의 수", "예약 취소율 = 그 달 취소된 시공 예약 ÷ 그 달 접수된 시공 예약(취소 포함) × 100", "전화 콜백률 = 콜백 완료 ÷ 놓친 전화 × 100", "AS 발생률 = AS 접수 건수 ÷ 시공 완료 건수 × 100", "자재 로스율 = 로스 수량 ÷ 총 투입 수량 × 100"])}
     <h3>4. 자동으로 채워지는 숫자</h3>
     <div class="table-wrap"><table><thead><tr><th style="width:210px">지표</th><th>가져오는 곳과 기준</th></tr></thead><tbody>
       <tr><td>총 광고비</td><td>${MR_SRC.budget}</td></tr>
       <tr><td>신규 문의 수 · 신규 상담 배정 건수</td><td>샘플 신청·예약 폼·예약 등록 중 가장 빠른 날이 해당 월인 고객 수(같은 전화번호는 1명) + 숨고 유입. 카톡 채팅·전화로만 문의하고 끝난 고객은 기록이 없어 빠집니다</td></tr>
       <tr><td>샘플 발송 수</td><td>${MR_SRC.samples}</td></tr>
-      <tr><td>실측 예약 수 (마케팅·CS)</td><td>${MR_SRC.reservations}</td></tr>
-      <tr><td>샘플→실측 전환율</td><td>${MR_SRC.cohort}</td></tr>
+      <tr><td>예약 건수 (마케팅·CS)</td><td>${MR_SRC.reservations}</td></tr>
+      <tr><td>샘플→예약 전환율</td><td>${MR_SRC.cohort}</td></tr>
       <tr><td>전화 콜백률</td><td>상담전화 탭의 해당 월 콜백 완료 합계 ÷ 놓친 전화 합계</td></tr>
-      <tr><td>재접촉→실측 예약률</td><td>해당 월에 콜백 메시지를 받은 고객 중, 발송일 이후 시공일의 예약이 살아 있는 고객 비율</td></tr>
+      <tr><td>재접촉→예약률</td><td>해당 월에 콜백 메시지를 받은 고객 중, 발송일 이후 시공일의 예약이 살아 있는 고객 비율</td></tr>
       <tr><td>예약 취소율</td><td>취소이력 탭의 해당 월 시공 예약 취소 건수 ÷ 해당 월 접수 건수(유지 + 접수 후 취소)</td></tr>
-      <tr><td>시공 완료 건수</td><td>${MR_SRC.installs}</td></tr>
+      <tr><td>시공 완료 건수</td><td>${MR_SRC.installs} · 마케팅팀 표에는 경기 + 부산 합계</td></tr>
       <tr><td>총 시공 수량</td><td>위 시공 건의 판매갯수 합계 (AS에 들어간 장수 제외)</td></tr>
       <tr><td>팀당 평균 시공 건수</td><td>시공 완료 건수 ÷ 팀설정 탭의 해당 지역 팀 수</td></tr>
       <tr><td>자재 로스율</td><td>해당 월에 끝난 재고조사 구간들의 로스 합 ÷ 투입 수량(첫 구간 기초재고 + 입고). 재고 화면의 누적 로스율과 같은 식</td></tr>
@@ -6219,6 +6237,7 @@ $("mrTabs").addEventListener("click", e => { const b = e.target.closest("[data-a
   body.addEventListener("input", e => {
     const el = e.target; if (!el.dataset.key) return;
     if (el.tagName === "TEXTAREA") mrGrow(el);
+    if (el.parentNode.classList.contains("mr-kv")) el.parentNode.classList.toggle("empty", el.value.trim() === "");
     const old = mrTimers.get(el); if (old) clearTimeout(old.id);
     mrTimers.set(el, { id: setTimeout(() => mrSaveEl(el), 2500) });
   });
@@ -6257,7 +6276,7 @@ function mrPrintReport(key){
   const s1 = [0, 1, 2].map(i => { const c = locked ? null : mrCarry(key, i);
     return `<tr class="mrp-r3"><td class="c">${i + 1}</td><td>${c ? mrPe(c.task) : g(`s1/${i}/task`)}</td><td>${c ? mrPe(c.goal) : g(`s1/${i}/goal`)}</td><td>${g(`s1/${i}/result`)}</td><td class="c">${g(`s1/${i}/rate`)}</td><td>${g(`s1/${i}/cause`)}</td></tr>`; }).join("");
   const s2 = mrKpis(key).map(kd => { const p = mrEff(key, mrYm, kd.k, "prev"), c = mrEff(key, mrYm, kd.k, "cur"), cell = (rep.kpi || {})[kd.k] || {};
-    return `<tr class="mrp-rk"><td style="font-weight:700">${kd.name}</td><td class="c">${kd.unit}</td><td class="r">${mrPe(mrFmtVal(p.v, kd, p.src))}</td><td class="r">${mrPe(mrFmtVal(c.v, kd, c.src))}</td><td class="r">${mrPe(cell.target)}</td><td class="dl">${mrDelta(kd, p.v, c.v, cell.target).text.split(" · ").map(mrPe).join("<br>")}</td><td>${mrPe(cell.note)}</td></tr>`; }).join("");
+    return `<tr class="mrp-rk"><td style="font-weight:700">${kd.name}</td><td class="r">${mrPe(mrUnitVal(p.v, kd, p.src))}</td><td class="r">${mrPe(mrUnitVal(c.v, kd, c.src))}</td><td class="r">${mrPe(cell.target ? cell.target + kd.unit : "")}</td><td class="dl">${mrDeltaOf(kd, p, c, cell.target).text.split(" · ").map(mrPe).join("<br>")}</td><td>${mrPe(cell.note)}</td></tr>`; }).join("");
   const s3 = [0, 1].map(i => `<tr class="mrp-r2"><td class="c">${i + 1}</td><td>${g(`s3/${i}/title`)}</td><td>${g(`s3/${i}/basis`)}</td><td>${g(`s3/${i}/factor`)}</td></tr>`).join("");
   const s4 = [0, 1, 2].map(i => `<tr class="mrp-r4"><td class="c">${i + 1}</td><td>${g(`s4/${i}/issue`)}</td><td>${g(`s4/${i}/cause`)}</td><td>${g(`s4/${i}/action`)}</td><td class="c">${g(`s4/${i}/owner`)}</td><td class="c">${mrPd(mrGet(rep, `s4/${i}/due`))}</td></tr>`).join("");
   const s5 = [0, 1, 2].map(i => `<tr class="mrp-r4"><td class="c">${i + 1}</td><td>${g(`s5/${i}/task`)}</td><td>${g(`s5/${i}/goal`)}</td><td>${g(`s5/${i}/detail`)}</td><td class="c">${g(`s5/${i}/owner`)}</td><td class="c">${mrPd(mrGet(rep, `s5/${i}/due`))}</td></tr>`).join("");
@@ -6268,8 +6287,8 @@ function mrPrintReport(key){
       <tr><td class="lab">작성자</td><td>${author}</td><td class="lab">작성일</td><td class="c">${s.write ? mrDay(s.write.at) : "20  년   월   일"}</td></tr></table>
     ${h("1. 전월 중점 추진계획 이행 결과", "전월 보고서의 익월 추진계획을 그대로 이월")}
     <table><tr><th style="width:9mm">No</th><th style="width:27%">추진 과제</th><th style="width:15%">목표·기준</th><th style="width:14%">실적</th><th style="width:11%">달성률</th><th>차이 원인 및 조치</th></tr>${s1}</table>
-    ${h("2. 핵심 성과지표(KPI) 현황", "전월·당월·목표는 같은 단위와 기준일 사용")}
-    <table><tr><th style="width:21%">지표명</th><th style="width:7%">단위</th><th style="width:12%">전월</th><th style="width:12%">당월</th><th style="width:11%">목표</th><th style="width:18%">증감·달성률</th><th>원인 및 해석</th></tr>${s2}</table>
+    ${h("2. 핵심 성과지표(KPI) 현황", "전월·당월·목표는 같은 기준일 사용")}
+    <table><tr><th style="width:22%">지표명</th><th style="width:14%">전월</th><th style="width:14%">당월</th><th style="width:13%">목표</th><th style="width:18%">증감·달성률</th><th>원인 및 해석</th></tr>${s2}</table>
     ${h("3. 주요 성과", "최대 2건 · 성과 근거와 성공 요인을 함께 기재")}
     <table><tr><th style="width:9mm">No</th><th style="width:38%">주요 성과</th><th style="width:24%">성과 근거(수치)</th><th>성공 요인</th></tr>${s3}</table>
     ${mrPrintFoot(T.form, "1 / 2", T.name + " · " + mrYmK(mrYm))}
