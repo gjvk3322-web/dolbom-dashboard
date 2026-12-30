@@ -613,6 +613,108 @@
   @media(max-width:900px){.rc-grid{grid-template-columns:1fr}}
   .rc-tip{position:absolute;pointer-events:none;background:#212B36;color:#fff;font-size:12px;padding:7px 10px;border-radius:8px;white-space:nowrap;z-index:5;display:none;line-height:1.5}
   .rc-bar:hover rect{opacity:.85}
+
+  /* ───────── 월간보고 (2026-12-28) ───────── */
+  .mr-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+  .mr-tab{border:1.5px solid #DDE5E1;background:#fff;color:#5B6763;padding:7px 14px;border-radius:999px;font-weight:600;font-size:13px;white-space:nowrap}
+  .mr-tab:hover{border-color:var(--accent);color:var(--accent-deep)}
+  .mr-tab.active{background:var(--tint);border-color:var(--accent);color:var(--accent-deep);font-weight:700}
+  .mr-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:6px;vertical-align:1px;background:#CDD6D2}
+  .mr-dot.draft{background:var(--warn)} .mr-dot.submitted{background:#5B8DEF} .mr-dot.reviewed{background:#8E6DE0} .mr-dot.approved{background:var(--accent)}
+  .mr-pill{display:inline-block;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700;background:#EEF1F0;color:#5B6763;white-space:nowrap}
+  .mr-pill.draft{background:#FCF6E9;color:#A97817} .mr-pill.submitted{background:#EAF1FE;color:#2F5FC4}
+  .mr-pill.reviewed{background:#F1ECFC;color:#6A48C7} .mr-pill.approved{background:var(--tint);color:var(--accent-deep)}
+  .mr-head{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:6px}
+  .mr-head .t{font-size:17px;font-weight:800;letter-spacing:-.3px}
+  .mr-signs{display:grid;grid-template-columns:repeat(3,minmax(92px,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:12px;min-width:300px}
+  .mr-signs > div{padding:8px 10px;border-left:1px solid var(--line);text-align:center}
+  .mr-signs > div:first-child{border-left:0}
+  .mr-signs .l{color:var(--muted);font-weight:700;font-size:11px}
+  .mr-signs .n{font-weight:700;margin-top:3px;min-height:17px}
+  .mr-signs .d{color:var(--muted);font-size:11px;min-height:14px}
+  .mr-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .mr-note{border-radius:12px;padding:10px 14px;font-size:13px;margin:10px 0 0;line-height:1.6}
+  .mr-note.warn{background:#FCF6E9;color:#8A6212} .mr-note.bad{background:#FBF0F0;color:#B23B37} .mr-note.info{background:var(--panel2);color:#5B6763}
+  .mr-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 0 10px;flex-wrap:wrap}
+  .mr-h h2{font-size:16.5px;margin:0;letter-spacing:-.3px}
+  .mr-h .hint{font-size:12px}
+  .mr-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px;margin-top:14px}
+  .mr-meta > div{padding:9px 12px;border-left:1px solid var(--line)}
+  .mr-meta > div:first-child{border-left:0}
+  .mr-meta .l{color:var(--muted);font-size:11px;font-weight:700;margin-bottom:2px}
+  .mr-table{min-width:860px}
+  .mr-table th{text-align:center;padding:9px 8px}
+  .mr-table td{padding:5px 6px;vertical-align:middle}
+  .mr-table td.no{text-align:center;color:var(--muted);width:40px;font-weight:700}
+  .mr-table td.nm{font-weight:700;font-size:13px;padding-left:12px;white-space:nowrap}
+  .mr-table td.u{text-align:center;color:var(--muted);font-size:12px;width:52px}
+  .mr-table td.dl{font-size:12px;text-align:center;white-space:nowrap;color:#5B6763}
+  .mr-table textarea,.mr-table input,.mr-box textarea{border:1px solid transparent;background:transparent;padding:7px 8px;border-radius:8px;line-height:1.5;font-size:13.5px}
+  .mr-table textarea,.mr-box textarea{min-height:36px;resize:none;overflow:hidden;display:block}
+  .mr-table textarea:hover,.mr-table input:hover,.mr-box textarea:hover{border-color:#DDE5E1}
+  .mr-table textarea:focus,.mr-table input:focus,.mr-box textarea:focus{background:#fff;border-color:var(--accent)}
+  .mr-table textarea:disabled,.mr-table input:disabled,.mr-box textarea:disabled{color:var(--text);-webkit-text-fill-color:var(--text);opacity:1;border-color:transparent;background:transparent}
+  .mr-table tbody tr:hover td{background:transparent}
+  .mr-table input.mr-num{text-align:right;font-variant-numeric:tabular-nums}
+  .mr-table input.mr-auto{background:#F1FBF6;color:var(--accent-deep);font-weight:600}
+  .mr-src{display:block;text-align:right;font-size:10px;color:#9AA5A0;padding:0 8px 2px;height:13px;line-height:13px}
+  .mr-table input.mr-auto.mr-warn{background:#FCF6E9;color:#8A6212}
+  .mr-src.warn{color:#B8791A;font-weight:700}
+  .mr-ro{padding:7px 8px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+  .mr-ro small{display:block;color:#9AA5A0;font-size:10.5px;margin-top:2px}
+  .mr-up{color:var(--accent-deep);font-weight:700} .mr-down{color:var(--bad);font-weight:700}
+  .mr-box{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .mr-box .row{display:grid;grid-template-columns:150px 1fr;border-top:1px solid var(--line)}
+  .mr-box .row:first-child{border-top:0}
+  .mr-box .row > b{background:var(--panel2);padding:14px 12px;font-size:12.5px;color:#5B6763;display:flex;align-items:center;justify-content:center;text-align:center}
+  .mr-box .row > div{padding:6px}
+  .mr-box textarea{min-height:64px}
+  .mr-cards{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-bottom:8px}
+  .mr-card{cursor:pointer;transition:border-color .12s}
+  .mr-card:hover{border-color:var(--accent)}
+  .mr-card .nm{font-weight:800;font-size:15px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .mr-steps{display:flex;gap:4px;margin:10px 0 8px}
+  .mr-steps i{flex:1;height:5px;border-radius:3px;background:#E6EBE9}
+  .mr-steps i.on{background:var(--accent)}
+  .mr-spark{vertical-align:middle}
+  .mr-guide h3{font-size:14.5px;margin:20px 0 8px}
+  .mr-guide li{line-height:1.8;font-size:13.5px}
+  .mr-save{font-size:11.5px;color:var(--muted)}
+  @media (max-width:820px){
+    .mr-meta{grid-template-columns:1fr 1fr}
+    .mr-meta > div:nth-child(3){border-left:0}
+    .mr-meta > div:nth-child(n+3){border-top:1px solid var(--line)}
+    .mr-box .row{grid-template-columns:96px 1fr}
+    .mr-signs{min-width:0;width:100%}
+  }
+  /* 인쇄(A4) — 양식 DBM-MR 2026.12 */
+  #mrPrint{display:none}
+  @media print{
+    @page{size:A4;margin:12mm 13mm}
+    body.mr-printing{background:#fff}
+    body.mr-printing > *:not(#mrPrint){display:none !important}
+    body.mr-printing #mrPrint{display:block;color:#1B2430;font-size:9.5pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .mrp-page{page-break-after:always;break-after:page;min-height:262mm;display:flex;flex-direction:column;padding-right:1px}
+    .mrp-page:last-child{page-break-after:auto;break-after:auto}
+    .mrp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:6mm}
+    .mrp-brand{font-size:9pt;color:#4A5563;margin-bottom:5mm}
+    .mrp-title{font-size:21pt;font-weight:800;letter-spacing:-.5px}
+    #mrPrint table{width:100%;border-collapse:collapse;background:#fff;font-size:9pt;border:1px solid #8E99A8;border-top:1.5px solid #5D6B7E;border-radius:0}
+    #mrPrint th,#mrPrint td{border:1px solid #AEB7C4;padding:5px 7px;vertical-align:middle;text-align:left;background:#fff;white-space:pre-wrap;word-break:break-word}
+    #mrPrint th{background:#E9EDF2;text-align:center;font-weight:700;color:#1B2430;font-size:8.5pt;white-space:nowrap}
+    #mrPrint td.c{text-align:center} #mrPrint td.r{text-align:right}
+    #mrPrint td.lab{background:#F4F6F9;font-weight:700;text-align:center;font-size:8.5pt}
+    .mrp-sign{width:74mm !important;flex:none}
+    #mrPrint .mrp-sign td{text-align:center;height:7mm;white-space:nowrap;font-size:8pt;padding:3px 2px}
+    #mrPrint .mrp-sign tr.sg td{height:14mm;font-weight:700;font-size:9.5pt}
+    #mrPrint td.dl{text-align:center;font-size:8pt;white-space:nowrap;line-height:1.35}
+    .mrp-h{display:flex;justify-content:space-between;align-items:baseline;margin:5mm 0 2mm}
+    .mrp-h b{font-size:12pt}
+    .mrp-h span{font-size:7.5pt;color:#5D6B7E}
+    .mrp-r3 td{height:12mm} .mrp-r2 td{height:16mm} .mrp-r4 td{height:15mm} .mrp-rk td{height:7mm;padding-top:3px !important;padding-bottom:3px !important} .mrp-r6 td{height:18mm} .mrp-r1 td{height:10mm}
+    .mrp-free{border:1px solid #8E99A8;border-top:1.5px solid #5D6B7E;min-height:25mm;padding:7px 9px;white-space:pre-wrap;word-break:break-word}
+    .mrp-foot{margin-top:auto;padding-top:3mm;border-top:1px solid #C5CCD6;display:flex;justify-content:space-between;font-size:7.5pt;color:#5D6B7E}
+  }
 </style>
 </head>
 <body>
@@ -635,6 +737,7 @@
       <button data-view="okr">OKR</button>
       <button data-view="calendar">프로젝트 보드</button>
       <button data-view="weekly">주간 운영회의</button>
+      <button data-view="monthly">월간보고</button>
       <button data-view="budget">마케팅 예산</button>
       <div class="nav-group">근태</div>
       <button data-view="attendance">출퇴근</button>
@@ -1159,6 +1262,25 @@
       <div class="grid" id="meetingList" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))"></div>
     </section>
 
+    <!-- 월간보고 (2026-12-28) -->
+    <section id="monthly" class="section">
+      <div class="topbar">
+        <div>
+          <h1>월간보고</h1>
+          <div class="lead">팀별 결과·원인·다음 달 계획을 정리합니다. 익월 추진계획은 다음 달 보고서로 자동 이월됩니다.</div>
+        </div>
+        <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+          <button class="btn" id="mrPrev">◀</button>
+          <b id="mrYmLabel" style="min-width:104px;text-align:center;font-size:15px"></b>
+          <button class="btn" id="mrNext">▶</button>
+          <button class="btn" id="mrPrintBtn">인쇄</button>
+          <button class="btn" id="mrCfgBtn" style="display:none">팀장 지정</button>
+        </span>
+      </div>
+      <div class="mr-tabs" id="mrTabs"></div>
+      <div id="mrBody"></div>
+    </section>
+
     <!-- 운영 원칙 -->
     <section id="rules" class="section">
       <div class="topbar">
@@ -1232,7 +1354,7 @@
         <div class="rc-grid">
           <div class="card" style="padding:18px 20px;position:relative">
             <div style="font-weight:700;font-size:13.5px;margin-bottom:4px">월별 후기이벤트 비용</div>
-            <div class="hint" style="margin-bottom:8px">막대 = 캐시백 이체분 + 계약후기 현장할인(3만원) + 공동구매 할인(판매금액 3%) · 선 = 시공 1건당 비용</div>
+            <div class="hint" style="margin-bottom:8px">막대 = 캐시백 이체분 + 계약후기 현장할인(3만원 · 2026-11-27 이후 첫 참여 고객은 5만원) + 공동구매 할인(판매금액 3%) · 선 = 시공 1건당 비용</div>
             <div class="rc-legend" id="rcLegend1"></div>
             <div id="rcChart1"></div>
             <div class="rc-tip" id="rcTip"></div>
@@ -1282,6 +1404,16 @@
     </section>
   </main>
 </div>
+
+<!-- 월간보고: 팀장 지정 (관리자) -->
+<dialog id="mrCfgModal">
+  <form method="dialog" onsubmit="return false">
+    <div class="modal-head"><strong>월간보고 팀장 지정</strong><button class="mini-btn" onclick="mrCfgModal.close()">닫기</button></div>
+    <div class="modal-body" id="mrCfgBody"></div>
+    <div class="modal-foot"><button class="btn" onclick="mrCfgModal.close()">취소</button><button class="btn primary" id="mrCfgSave">저장</button></div>
+  </form>
+</dialog>
+<div id="mrPrint"></div>
 
 <!-- 후기 캐시백: 예산 기준 설정 모달 -->
 <dialog id="rcModal">
@@ -3130,7 +3262,7 @@ function renderAll(){
   if (document.activeElement !== $("companyMission")) $("companyMission").innerText = data.mission || "";
   [renderKpis, renderDepartments, renderPeople, renderDeptOptions,
    renderTiers, renderDecisionTable, renderWelfare, renderMeetings,
-   renderCalendar, renderTasks, renderTools, renderLogs, renderOkr, renderManual, renderOrgChart, renderLeave, renderAttendance, renderBudget, renderEvents, renderStockSummary, renderFilm, renderReviewCashback].forEach(fn => {
+   renderCalendar, renderTasks, renderTools, renderLogs, renderOkr, renderManual, renderOrgChart, renderLeave, renderAttendance, renderBudget, renderEvents, renderStockSummary, renderFilm, renderReviewCashback, renderMonthly].forEach(fn => {
     try { fn(); } catch(e){ console.error(fn.name + " 렌더 오류:", e); }
   });
   ensureUser(); renderWho();
@@ -5485,6 +5617,718 @@ function bindOcDrag(root){
     zone.addEventListener("drop", e => e.preventDefault());
   });
 }
+
+/* ═══════════ 월간보고 (2026-12-28) ═══════════
+   양식: 돌봄매트 월간보고 작성 및 운영 기준 (DBM-MR · 개정 2026.12)
+   Firebase: org/monthly/{YYYY-MM}/{mkt|cs|gg|bs|meeting} · org/monthlyCfg/leaders/{team}
+   결재: 작성 → 검토(팀장) → 승인(대표). 제출 시 KPI 자동값·전월 이월 내용을 그 시점 값으로 고정 저장.
+   KPI 자동값: monthlyKpi API(monthlykpi.gs) 한 번 호출로 4개 팀 지표와 계산 내역을 받음. API가 없으면 예전 방식(monthStats·sampleCohort·예산 탭)으로 일부만.
+   입력하면 수동값 우선, 지우면 자동값 복귀 */
+const MR_TEAMS = [
+  { key:"mkt", name:"마케팅팀",    form:"DBM-MR-MKT",     kpi:"mkt" },
+  { key:"cs",  name:"CS팀",        form:"DBM-MR-CS",      kpi:"cs" },
+  { key:"gg",  name:"경기 시공팀", form:"DBM-MR-INST-GG", kpi:"inst", region:"gyeonggi" },
+  { key:"bs",  name:"부산 시공팀", form:"DBM-MR-INST-BS", kpi:"inst", region:"busan" }
+];
+const MR_KPI = {
+  mkt: [
+    { k:"adCost",  name:"총 광고비",            unit:"원", neutral:true, auto:"budget" },
+    { k:"inquiry", name:"신규 문의 수",          unit:"건", auto:"api" },
+    { k:"sample",  name:"샘플 발송 수",          unit:"건", auto:"samples" },
+    { k:"reserve", name:"실측 예약 수",          unit:"건", auto:"reservations" },
+    { k:"inqRate", name:"문의→실측 예약률",      unit:"%",  calc:["reserve","inquiry",100] },
+    { k:"smpRate", name:"샘플→실측 전환율",      unit:"%",  auto:"cohort" },
+    { k:"cpl",     name:"문의당 광고비(CPL)",    unit:"원", lower:true, calc:["adCost","inquiry",1] }
+  ],
+  cs: [
+    { k:"assigned",  name:"신규 상담 배정 건수",  unit:"건", auto:"api" },
+    { k:"callback",  name:"전화 콜백률",          unit:"%",  auto:"api" },
+    { k:"reserve",   name:"실측 예약 수",         unit:"건", auto:"reservations" },
+    { k:"consRate",  name:"상담→실측 예약률",     unit:"%",  calc:["reserve","assigned",100] },
+    { k:"recontact", name:"재접촉→실측 예약률",   unit:"%",  auto:"api" },
+    { k:"cancel",    name:"예약 취소율",          unit:"%",  lower:true, auto:"api" },
+    { k:"complaint", name:"고객 불만 접수 건수",  unit:"건", lower:true }
+  ],
+  inst: [
+    { k:"installs", name:"시공 완료 건수",        unit:"건", auto:"installs" },
+    { k:"qty",      name:"총 시공 수량",          unit:"장", auto:"api" },
+    { k:"perTeam",  name:"팀당 평균 시공 건수",   unit:"건", auto:"api", dec:1 },
+    { k:"hours",    name:"평균 시공 소요시간",    unit:"시간", lower:true },
+    { k:"loss",     name:"자재 로스율",           unit:"%",  lower:true, auto:"api" },
+    { k:"as",       name:"AS 접수 건수",          unit:"건", lower:true, auto:"api" },
+    { k:"asRate",   name:"AS 발생률",             unit:"%",  lower:true, calc:["as","installs",100] },
+    { k:"claim",    name:"컴플레인 건수",         unit:"건", lower:true },
+    { k:"missing",  name:"결제·서류 누락 건수",   unit:"건", lower:true, auto:"api" }
+  ]
+};
+/* 자동값 출처 안내(작성 기준 화면·monthlyKpi API가 없을 때의 툴팁). API가 있으면 API가 준 계산 내역을 툴팁에 씁니다. */
+const MR_SRC = {
+  budget:"'광고비' 시트 탭의 해당 월 합계 (없으면 마케팅 예산 탭 지출 합계)", samples:"샘플접수 탭 · 발송일이 해당 월인 발송완료 건", reservations:"시공스케줄 · 접수일이 해당 월인 시공 예약 (대시보드 월 예약 접수와 같은 기준)",
+  installs:"시공스케줄 · 시공일이 해당 월인 오전/오후 일정, 지역별 (대시보드 월 시공과 같은 기준)", cohort:"샘플 전환 추이 · 해당 월 샘플 접수 고객 중 이후 예약한 비율"
+};
+const MR_SRC_LEGACY = { budget:"마케팅 예산 탭 · 해당 월 지출 합계", samples:"대시보드 월 샘플 접수 (monthStats)", reservations:"대시보드 월 예약 접수 (monthStats)", installs:"대시보드 월 시공 · 지역별 (monthStats)", cohort:"샘플 전환 추이 · 해당 월 접수 고객의 예약률 (sampleCohort)" };
+const MR_ST = { none:"미작성", draft:"작성 중", submitted:"팀장 검토 대기", reviewed:"대표 승인 대기", approved:"승인 완료" };
+const MR_ST_MEET = { none:"미작성", draft:"작성 중", submitted:"대표 승인 대기", reviewed:"대표 승인 대기", approved:"승인 완료" };
+
+const mrPad = n => String(n).padStart(2, "0");
+const mrYmOf = d => d.getFullYear() + "-" + mrPad(d.getMonth() + 1);
+const mrShift = (ym, n) => { const [y, m] = ym.split("-").map(Number); return mrYmOf(new Date(y, m - 1 + n, 1)); };
+const mrPrevYm = ym => mrShift(ym, -1);
+const mrYmK = ym => { const [y, m] = ym.split("-").map(Number); return y + "년 " + m + "월"; };
+const mrDay = ts => { if (!ts) return ""; const d = new Date(ts); return d.getFullYear() + ". " + (d.getMonth() + 1) + ". " + d.getDate(); };
+const mrStamp = ts => { if (!ts) return ""; const d = new Date(ts); return (d.getMonth() + 1) + "/" + d.getDate() + " " + mrPad(d.getHours()) + ":" + mrPad(d.getMinutes()); };
+const mrTeam = key => MR_TEAMS.find(t => t.key === key);
+const mrKpis = key => MR_KPI[(mrTeam(key) || {}).kpi] || [];
+const mrRep = (ym, key) => (((data || {}).monthly || {})[ym] || {})[key] || null;
+const mrGet = (o, path) => path.split("/").reduce((a, k) => (a && typeof a === "object") ? a[k] : undefined, o);
+const mrNum = v => { if (v === null || v === undefined || v === "") return null; const n = parseFloat(String(v).replace(/[^0-9.\-]/g, "")); return isNaN(n) ? null : n; };
+const mrHas = v => v !== null && v !== undefined && v !== "";
+const mrIsAdmin = () => isAdminUser() || !!(authState.user && isAdminEmail(authState.user.email));
+const mrLeader = key => (((data || {}).monthlyCfg || {}).leaders || {})[key] || "";
+const mrIsLeader = key => { const l = mrLeader(key); return !!l && evSameName(l, currentUser()); };
+
+/* 보고월 기본값: 매월 10일까지는 지난달 보고서를 쓰는 기간으로 봄 */
+let mrYm = (() => { const d = new Date(); return d.getDate() <= 10 ? mrShift(mrYmOf(d), -1) : mrYmOf(d); })();
+let mrView = "status";          // status | mkt | cs | gg | bs | meeting | trend | guide
+let mrTrendTeam = "mkt";
+let mrDirty = false, mrPointerDown = false, mrSavedAt = 0;
+const mrApi = { kpi:{}, stats:{}, cohort:undefined };
+
+/* ── 숫자 표시 ── */
+function mrFmtVal(v, kd, src){
+  if (!mrHas(v)) return "";
+  if (!src || src === "manual") return String(v);
+  const n = mrNum(v); if (n === null) return String(v);
+  if (kd.unit === "%" || kd.unit === "시간" || kd.dec) return (Math.round(n * 10) / 10).toFixed(1);
+  return Math.round(n).toLocaleString();
+}
+
+/* ── KPI 자동값 ──
+   1순위: monthlyKpi API (monthlykpi.gs — 4개 팀 지표를 한 번에, 계산 내역 포함)
+   2순위: API가 아직 배포되지 않았거나 실패하면 예전 방식(monthStats·sampleCohort·예산 탭)으로 일부만 채움 */
+async function mrLoadAuto(ym, force){
+  if (!force && mrApi.kpi[ym]) return;
+  mrApi.kpi[ym] = { loading:true };
+  try {
+    const j = await fetch(`${APPS_SCRIPT_URL}?type=monthlyKpi&month=${encodeURIComponent(ym)}${force ? "&nocache=1" : ""}`).then(r => r.json());
+    if (!j || !j.success || !j.teams) throw new Error((j && j.error) || "monthlyKpi 응답 없음");
+    mrApi.kpi[ym] = { ok:true, at:Date.now(), teams:j.teams, detail:j.detail || {}, isCurrentMonth:!!j.isCurrentMonth };
+  } catch(e){
+    console.warn("월간보고 monthlyKpi(" + ym + ") 사용 불가 → 예전 방식으로 일부만 채움:", e && e.message || e);
+    mrApi.kpi[ym] = { ok:false, at:Date.now() };
+    mrLoadLegacy(ym, force);
+  }
+  renderMonthly();
+}
+async function mrLoadLegacy(ym, force){
+  if (force || mrApi.cohort === undefined){
+    mrApi.cohort = null;
+    fetch(APPS_SCRIPT_URL + "?type=sampleCohort&mode=month").then(r => r.json()).then(j => { mrApi.cohort = (j && j.success && j.cohorts) || []; renderMonthly(); }).catch(() => { mrApi.cohort = []; });
+  }
+  if (!force && mrApi.stats[ym]) return;
+  mrApi.stats[ym] = { loading:true };
+  try {
+    const j = await fetch(`${APPS_SCRIPT_URL}?type=monthStats&month=${encodeURIComponent(ym)}`).then(r => r.json());
+    if (!j || !j.success || !j.data) throw new Error("monthStats 응답 오류");
+    const d = j.data, ins = d.installs || {};
+    const n = x => (x === null || x === undefined) ? null : (typeof x === "object" ? (x.total === undefined ? null : Number(x.total)) : Number(x));
+    mrApi.stats[ym] = { ok:true, at:Date.now(), samples:n(d.samples), reservations:n(d.reservations), installs:{ total:n(ins), busan:n(ins.busan), gyeonggi:n(ins.gyeonggi) } };
+  } catch(e){ console.error("월간보고 자동값(monthStats " + ym + ")", e); mrApi.stats[ym] = { ok:false, at:Date.now() }; }
+  renderMonthly();
+}
+function mrCohortOf(ym){
+  const list = mrApi.cohort; if (!Array.isArray(list)) return null;
+  const [Y, M] = ym.split("-").map(Number);
+  const now = new Date(), nowY = now.getFullYear(), nowM = now.getMonth() + 1;
+  return list.find(c => {
+    if (c.key) return c.key === ym;                       // orgstats.gs: key = "yyyy-MM"
+    const s = String(c.label || "").trim();
+    let m = s.match(/^'?(\d{2})[.\-년]\s*(\d{1,2})\D*$/);
+    if (m) return 2000 + Number(m[1]) === Y && Number(m[2]) === M;
+    m = s.match(/^(\d{1,2})\s*월?$/);
+    if (m){ const mm = Number(m[1]); return (mm > nowM ? nowY - 1 : nowY) === Y && mm === M; }
+    return false;
+  }) || null;
+}
+const mrBudgetOf = ym => { const s = entries((data || {}).budgetSpend).filter(x => x.ym === ym).reduce((a, x) => a + (Number(x.amount) || 0), 0); return s > 0 ? s : null; };
+/* → { v:숫자|null, tip:계산 내역, warn:주의 표시 } */
+function mrAutoInfo(key, kd, ym){
+  const K = mrApi.kpi[ym], T = mrTeam(key);
+  if (K && K.ok){
+    const v = (K.teams[key] || {})[kd.k], tip = ((K.detail[key] || {})[kd.k]) || "";
+    if (v !== null && v !== undefined && !isNaN(Number(v))) return { v:Number(v), tip, warn:/^⚠/.test(tip) };
+    if (kd.k === "adCost"){ const b = mrBudgetOf(ym); if (b !== null) return { v:b, tip:"'광고비' 시트 탭에 기록이 없어 마케팅 예산 탭의 해당 월 지출 합계를 넣었습니다 (광고 외 지출이 섞일 수 있음)", warn:true }; }
+    return { v:null, tip, warn:false };
+  }
+  const st = mrApi.stats[ym], ok = st && st.ok;
+  let v = null;
+  switch (kd.auto){
+    case "budget": v = mrBudgetOf(ym); break;
+    case "samples": v = ok ? st.samples : null; break;
+    case "reservations": v = ok ? st.reservations : null; break;
+    case "installs": v = ok ? (st.installs[T.region] === undefined ? null : st.installs[T.region]) : null; break;
+    case "cohort": { const c = mrCohortOf(ym); v = (c && c.sample > 0 && mrHas(c.reserveRate)) ? Number(c.reserveRate) : null; break; }
+  }
+  return { v:(v === null || v === undefined || isNaN(v)) ? null : v, tip:MR_SRC_LEGACY[kd.auto] || "", warn:false };
+}
+function mrAutoVal(key, kd, ym){ return mrAutoInfo(key, kd, ym).v; }
+/* 실제 표시·계산에 쓰는 값: 수동 입력 > (잠금 시 저장값) > 자동값 > 공식 계산 > 저장된 값 */
+function mrEff(key, ym, k, col){
+  const rep = mrRep(ym, key) || {}, cell = (rep.kpi || {})[k] || {};
+  const kd = mrKpis(key).find(x => x.k === k); if (!kd) return { v:"", src:"" };
+  const st = (rep.meta || {}).status, locked = !!st && st !== "draft";
+  if (col === "target") return { v: mrHas(cell.target) ? cell.target : "", src:"manual" };
+  if (col === "prev"){
+    if (mrHas(cell.prev) && (locked || !cell.prevSrc || cell.prevSrc === "manual")) return { v:cell.prev, src:cell.prevSrc || "manual" };
+    const p = mrEff(key, mrPrevYm(ym), k, "cur");
+    if (mrHas(p.v)) return { v:p.v, src: mrRep(mrPrevYm(ym), key) ? "carry" : p.src, tip:p.tip, warn:p.warn };
+    if (kd.calc){
+      const a = mrNum(mrEff(key, ym, kd.calc[0], "prev").v), b = mrNum(mrEff(key, ym, kd.calc[1], "prev").v);
+      if (a !== null && b) return { v:a / b * kd.calc[2], src:"calc" };
+    }
+    return { v: mrHas(cell.prev) ? cell.prev : "", src:cell.prevSrc || "" };
+  }
+  if (mrHas(cell.cur) && (locked || !cell.curSrc || cell.curSrc === "manual")) return { v:cell.cur, src:cell.curSrc || "manual" };
+  if (kd.auto){ const a = mrAutoInfo(key, kd, ym); if (a.v !== null) return { v:a.v, src:"auto", tip:a.tip, warn:a.warn }; }
+  if (kd.calc){
+    const a = mrNum(mrEff(key, ym, kd.calc[0], "cur").v), b = mrNum(mrEff(key, ym, kd.calc[1], "cur").v);
+    if (a !== null && b) return { v:a / b * kd.calc[2], src:"calc" };
+  }
+  return { v: mrHas(cell.cur) ? cell.cur : "", src:cell.curSrc || "" };
+}
+function mrDelta(kd, prev, cur, target){
+  const p = mrNum(prev), c = mrNum(cur), t = mrNum(target), html = [], text = [];
+  const f = n => { const a = Math.abs(n); return (kd.unit === "%" || kd.unit === "시간" || kd.dec) ? (Math.round(a * 10) / 10).toLocaleString() : Math.round(a).toLocaleString(); };
+  if (p !== null && c !== null){
+    const d = c - p, arrow = d > 0 ? "▲" : d < 0 ? "▼" : "–";
+    const pct = (p !== 0 && kd.unit !== "%") ? " (" + (d > 0 ? "+" : "") + (d / Math.abs(p) * 100).toFixed(1) + "%)" : "";
+    const body = d === 0 ? "변동 없음" : arrow + " " + f(d) + (kd.unit === "%" ? "%p" : "") + pct;
+    const cls = (d === 0 || kd.neutral) ? "" : ((kd.lower ? d < 0 : d > 0) ? "mr-up" : "mr-down");
+    html.push(`<span class="${cls}">${body}</span>`); text.push(body);
+  }
+  if (c !== null && t !== null && t !== 0){
+    const s = kd.lower ? (c <= t ? "목표 이내" : "목표 초과") : "달성 " + Math.round(c / t * 100) + "%";
+    html.push(kd.lower && c > t ? `<span class="mr-down">${s}</span>` : s); text.push(s);
+  }
+  return { html: html.join("<br>"), text: text.join(" · ") };
+}
+
+/* ── 저장 ── */
+const mrTimers = new Map();
+async function mrSave(key, updates, ym){
+  ym = ym || mrYm;
+  const base = "monthly/" + ym + "/" + key + "/", upd = {};
+  Object.entries(updates).forEach(([p, v]) => { upd[base + p] = (v === "" || v === undefined) ? null : v; });
+  upd[base + "meta/updatedAt"] = Date.now();
+  upd[base + "meta/updatedBy"] = currentUser() || "?";
+  if (!((mrRep(ym, key) || {}).meta || {}).status) upd[base + "meta/status"] = "draft";
+  try {
+    await orgRef.update(upd);
+    mrSavedAt = Date.now();
+    const el = $("mrSaveHint"); if (el) el.textContent = "저장됨 " + mrStamp(mrSavedAt).split(" ")[1];
+    return true;
+  } catch(e){
+    console.error("월간보고 저장 실패", e);
+    showToast("저장 실패 — 인터넷 연결 또는 Firebase 규칙(org/monthly 쓰기)을 확인해 주세요", true);
+    return false;
+  }
+}
+function mrFieldUpdates(el){
+  const v = el.value.trim();
+  if (el.dataset.k){
+    const col = el.dataset.col, base = "kpi/" + el.dataset.k + "/";
+    if (col === "target" || col === "note") return { [base + col]: v };
+    return { [base + col]: v, [base + col + "Src"]: v ? "manual" : null };
+  }
+  return { [el.dataset.p]: v };
+}
+function mrSaveEl(el){
+  const t = mrTimers.get(el); if (t){ clearTimeout(t.id); mrTimers.delete(el); }
+  if (el.value === el.dataset.o) return Promise.resolve(true);
+  el.dataset.o = el.value;
+  return mrSave(el.dataset.key, mrFieldUpdates(el), el.dataset.ym);
+}
+function mrFlush(){ return Promise.all([...mrTimers.keys()].map(el => mrSaveEl(el))); }
+
+/* ── 렌더 ── */
+function mrFocusInside(){
+  const a = document.activeElement, b = $("mrBody");
+  return !!(a && b && b.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+}
+let mrDefer = 0;
+function renderMonthly(){            // 데이터·API 변경 시: 포커스 이동이 끝난 뒤 판단 — 입력 중이면 미루고, 포커스가 빠지면 다시 그림
+  if (!data || !$("mrBody")) return;
+  clearTimeout(mrDefer);
+  mrDefer = setTimeout(() => {
+    if (mrFocusInside() || mrPointerDown){ mrDirty = true; return; }
+    mrRender();
+  }, 40);
+}
+function mrRender(){
+  if (!data || !$("mrBody")) return;
+  mrDirty = false;
+  $("mrYmLabel").textContent = mrYmK(mrYm);
+  $("mrCfgBtn").style.display = mrIsAdmin() ? "" : "none";
+  const dot = key => { const s = ((mrRep(mrYm, key) || {}).meta || {}).status; return `<i class="mr-dot ${s || ""}"></i>`; };
+  const tab = (v, label, key) => `<button class="mr-tab ${mrView === v ? "active" : ""}" data-act="open" data-view="${v}">${label}${key ? dot(key) : ""}</button>`;
+  $("mrTabs").innerHTML = tab("status", "제출 현황") + MR_TEAMS.map(t => tab(t.key, t.name, t.key)).join("") +
+    tab("meeting", "경영회의 결과서", "meeting") + tab("trend", "KPI 추이") + tab("guide", "작성 기준");
+  const b = $("mrBody");
+  if (mrView === "status") b.innerHTML = mrStatusHtml();
+  else if (mrView === "meeting") b.innerHTML = mrMeetingHtml();
+  else if (mrView === "trend") b.innerHTML = mrTrendHtml();
+  else if (mrView === "guide") b.innerHTML = mrGuideHtml();
+  else { b.innerHTML = mrReportHtml(mrView); mrLoadAuto(mrYm); mrLoadAuto(mrPrevYm(mrYm)); }
+  b.querySelectorAll("textarea,input").forEach(el => { el.dataset.o = el.value; });
+  b.querySelectorAll("textarea").forEach(mrGrow);
+}
+function mrGrow(el){ el.style.height = "auto"; el.style.height = Math.max(36, el.scrollHeight + 2) + "px"; }
+
+function mrSignsHtml(rep, isMeeting){
+  const s = rep.sign || {};
+  const box = (l, o) => `<div><div class="l">${l}</div><div class="n">${o ? esc(o.by) : ""}</div><div class="d">${o ? mrDay(o.at) : ""}</div></div>`;
+  return `<div class="mr-signs">${box("작성", s.write)}${box(isMeeting ? "검토" : "검토 (팀장)", s.review)}${box("승인 (대표)", s.approve)}</div>`;
+}
+function mrActionsHtml(key){
+  const rep = mrRep(mrYm, key) || {}, st = (rep.meta || {}).status || "none", s = rep.sign || {};
+  const me = currentUser(), isMeeting = key === "meeting", admin = mrIsAdmin(), leader = !isMeeting && mrIsLeader(key);
+  const mine = s.write && evSameName(s.write.by, me);
+  const btn = (act, label, cls) => `<button class="btn ${cls || ""}" data-act="${act}" data-key="${key}">${label}</button>`;
+  const out = [];
+  if (st === "none" || st === "draft") out.push(btn("submit", "작성 완료 · 제출", "primary"));
+  if (st === "submitted"){
+    if (!isMeeting && leader && !admin) out.push(btn("review", "팀장 검토 승인", "primary"));
+    if (admin) out.push(btn("approve", isMeeting ? "대표 승인" : "대표 승인 (검토 포함)", "primary"));
+    if (admin && !isMeeting) out.push(btn("review", "검토만 승인"));
+    if (leader || admin) out.push(btn("return", "반려", "danger"));
+    else if (mine) out.push(btn("recall", "제출 취소"));
+  }
+  if (st === "reviewed"){
+    if (admin){ out.push(btn("approve", "대표 승인", "primary")); out.push(btn("return", "반려", "danger")); }
+    else if (mine && s.review && evSameName(s.review.by, me)) out.push(btn("recall", "제출 취소"));
+  }
+  if (st === "approved" && admin) out.push(btn("unapprove", "승인 취소"));
+  return out.join("");
+}
+function mrHeadHtml(key, title){
+  const rep = mrRep(mrYm, key) || {}, meta = rep.meta || {}, st = meta.status || "none", isMeeting = key === "meeting";
+  const STL = isMeeting ? MR_ST_MEET : MR_ST;
+  let note = "";
+  if (meta.returned && st === "draft") note += `<div class="mr-note bad"><b>반려됨</b> · ${esc(meta.returned.by)} ${mrStamp(meta.returned.at)}${meta.returned.reason ? " — " + esc(meta.returned.reason) : ""}</div>`;
+  if (!isMeeting && !mrLeader(key)) note += `<div class="mr-note warn">이 팀의 팀장이 아직 지정되지 않았습니다. 지정 전에는 대표가 검토와 승인을 함께 합니다.${mrIsAdmin() ? " 오른쪽 위 [팀장 지정]에서 정할 수 있어요." : ""}</div>`;
+  if (st !== "none" && st !== "draft") note += `<div class="mr-note info">${st === "approved" ? "승인 완료된 보고서입니다. 수정하려면 대표가 승인 취소를 해야 합니다." : "제출된 보고서라 내용이 잠겨 있습니다. 반려되거나 제출 취소하면 다시 수정할 수 있습니다."}</div>`;
+  return `<div class="card">
+    <div class="mr-head">
+      <div><span class="t">${esc(title)} · ${mrYmK(mrYm)}</span> <span class="mr-pill ${st}">${STL[st]}</span>
+        <div class="hint" style="margin-top:5px">${meta.updatedAt ? "마지막 수정 " + esc(meta.updatedBy || "") + " " + mrStamp(meta.updatedAt) : "아직 작성된 내용이 없습니다"}${!isMeeting && mrLeader(key) ? " · 팀장 " + esc(mrLeader(key)) : ""} <span class="mr-save" id="mrSaveHint"></span></div></div>
+      ${mrSignsHtml(rep, isMeeting)}
+    </div>
+    <div class="mr-actions" style="margin-top:10px">${mrActionsHtml(key)}</div>
+    ${note}
+  </div>`;
+}
+const mrAttr = (key, p) => `data-key="${key}" data-ym="${mrYm}" data-p="${p}"`;
+const mrTA = (key, rep, p, dis) => `<textarea rows="1" ${mrAttr(key, p)} ${dis ? "disabled" : ""}>${esc(mrGet(rep, p) || "")}</textarea>`;
+const mrIN = (key, rep, p, dis, type) => `<input ${type ? `type="${type}"` : ""} ${mrAttr(key, p)} value="${esc(mrGet(rep, p) || "")}" ${dis ? "disabled" : ""}>`;
+const mrH = (t, note, extra) => `<div class="mr-h"><h2>${t}</h2><span class="hint">${note || ""}${extra || ""}</span></div>`;
+
+/* ── 팀 보고서 ── */
+function mrCarry(key, i){            // 전월 보고서의 익월 추진계획 i번째
+  const prev = mrRep(mrPrevYm(mrYm), key);
+  const row = prev && prev.s5 && prev.s5[i];
+  return (row && (row.task || row.goal)) ? row : null;
+}
+function mrReportHtml(key){
+  const T = mrTeam(key), rep = mrRep(mrYm, key) || {}, meta = rep.meta || {}, st = meta.status || "none";
+  const me = currentUser(), locked = st !== "none" && st !== "draft", dis = locked || !me;
+  const canS7 = !!me && (mrIsLeader(key) || mrIsAdmin()) && st !== "approved";
+  const s = rep.sign || {};
+
+  const s1 = [0, 1, 2].map(i => {
+    const c = locked ? null : mrCarry(key, i);
+    const ro = f => `<div class="mr-ro">${esc(c[f] || "")}<small>전월 계획에서 이월</small></div>`;
+    return `<tr><td class="no">${i + 1}</td>
+      <td>${c ? ro("task") : mrTA(key, rep, `s1/${i}/task`, dis)}</td>
+      <td>${c ? ro("goal") : mrTA(key, rep, `s1/${i}/goal`, dis)}</td>
+      <td>${mrTA(key, rep, `s1/${i}/result`, dis)}</td>
+      <td>${mrIN(key, rep, `s1/${i}/rate`, dis)}</td>
+      <td>${mrTA(key, rep, `s1/${i}/cause`, dis)}</td></tr>`;
+  }).join("");
+
+  const srcTag = { auto:"자동", calc:"계산", carry:"전월 보고" };
+  const kIn = (kd, col, e) => {
+    const autoCls = (e.src && e.src !== "manual" && mrHas(e.v)) ? "mr-auto" : "";
+    const warn = !!(autoCls && e.warn && e.src !== "carry");
+    const title = e.src === "auto" ? (e.tip || MR_SRC[kd.auto] || "") : e.src === "calc" ? "공식 자동 계산" : e.src === "carry" ? "전월 보고서의 당월 값" : "";
+    return `<input class="mr-num ${autoCls} ${warn ? "mr-warn" : ""}" data-key="${key}" data-ym="${mrYm}" data-k="${kd.k}" data-col="${col}" inputmode="decimal" value="${esc(mrFmtVal(e.v, kd, e.src))}" title="${esc(title)}" ${dis ? "disabled" : ""}><span class="mr-src ${warn ? "warn" : ""}">${autoCls ? (srcTag[e.src] || "") + (warn ? " · 확인 필요" : "") : ""}</span>`;
+  };
+  const s2 = mrKpis(key).map(kd => {
+    const p = mrEff(key, mrYm, kd.k, "prev"), c = mrEff(key, mrYm, kd.k, "cur"), cell = (rep.kpi || {})[kd.k] || {};
+    return `<tr><td class="nm">${kd.name}</td><td class="u">${kd.unit}</td>
+      <td style="width:128px">${kIn(kd, "prev", p)}</td>
+      <td style="width:128px">${kIn(kd, "cur", c)}</td>
+      <td style="width:128px"><input class="mr-num" data-key="${key}" data-ym="${mrYm}" data-k="${kd.k}" data-col="target" inputmode="decimal" value="${esc(cell.target || "")}" ${dis ? "disabled" : ""}><span class="mr-src"></span></td>
+      <td class="dl" style="width:150px">${mrDelta(kd, p.v, c.v, cell.target).html}</td>
+      <td><textarea rows="1" data-key="${key}" data-ym="${mrYm}" data-k="${kd.k}" data-col="note" ${dis ? "disabled" : ""}>${esc(cell.note || "")}</textarea></td></tr>`;
+  }).join("");
+  const stCur = mrApi.kpi[mrYm], thisYm = mrYmOf(new Date());
+  const autoHint = locked ? "제출 시점 값으로 고정됨"
+    : (!stCur || stCur.loading) ? "자동값 불러오는 중…"
+    : stCur.ok ? `자동값 ${mrStamp(stCur.at).split(" ")[1]} 조회${mrYm === thisYm ? " · 진행 중인 달이라 조회 시점까지의 누계" : ""}`
+    : "새 KPI API(monthlyKpi)에 연결되지 않아 일부 지표만 자동으로 채웠습니다";
+
+  const s3 = [0, 1].map(i => `<tr><td class="no">${i + 1}</td><td>${mrTA(key, rep, `s3/${i}/title`, dis)}</td><td>${mrTA(key, rep, `s3/${i}/basis`, dis)}</td><td>${mrTA(key, rep, `s3/${i}/factor`, dis)}</td></tr>`).join("");
+  const s4 = [0, 1, 2].map(i => `<tr><td class="no">${i + 1}</td><td>${mrTA(key, rep, `s4/${i}/issue`, dis)}</td><td>${mrTA(key, rep, `s4/${i}/cause`, dis)}</td><td>${mrTA(key, rep, `s4/${i}/action`, dis)}</td><td style="width:110px">${mrIN(key, rep, `s4/${i}/owner`, dis)}</td><td style="width:150px">${mrIN(key, rep, `s4/${i}/due`, dis, "date")}</td></tr>`).join("");
+  const s5 = [0, 1, 2].map(i => `<tr><td class="no">${i + 1}</td><td>${mrTA(key, rep, `s5/${i}/task`, dis)}</td><td>${mrTA(key, rep, `s5/${i}/goal`, dis)}</td><td>${mrTA(key, rep, `s5/${i}/detail`, dis)}</td><td style="width:110px">${mrIN(key, rep, `s5/${i}/owner`, dis)}</td><td style="width:150px">${mrIN(key, rep, `s5/${i}/due`, dis, "date")}</td></tr>`).join("");
+  const wrap = (head, body) => `<div class="table-wrap"><table class="mr-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+
+  return mrHeadHtml(key, T.name + " 월간 업무 보고서") + `
+    <div class="mr-meta">
+      <div><div class="l">부서</div>${T.name}</div><div><div class="l">보고월</div>${mrYmK(mrYm)}</div>
+      <div><div class="l">작성자</div>${esc((s.write && s.write.by) || meta.updatedBy || "")}</div><div><div class="l">작성일</div>${s.write ? mrDay(s.write.at) : ""}</div>
+    </div>
+    ${mrH("1. 전월 중점 추진계획 이행 결과", "전월 보고서의 익월 추진계획을 그대로 이월")}
+    ${wrap(`<th>No</th><th style="width:22%">추진 과제</th><th style="width:16%">목표·기준</th><th style="width:16%">실적</th><th style="width:90px">달성률</th><th>차이 원인 및 조치</th>`, s1)}
+    ${mrH("2. 핵심 성과지표(KPI) 현황", "전월·당월·목표는 같은 단위와 기준일 사용", ` · <span id="mrAutoHint">${autoHint}</span>${dis ? "" : ` <button class="mini-btn" data-act="refreshAuto">자동값 새로고침</button>`}`)}
+    ${wrap(`<th style="text-align:left;padding-left:12px">지표명</th><th>단위</th><th>전월</th><th>당월</th><th>목표</th><th>증감·달성률</th><th>원인 및 해석</th>`, s2)}
+    <div class="hint" style="margin-top:6px">초록 칸은 자동으로 채운 값입니다. 숫자를 직접 입력하면 그 값이 우선하고, 지우면 자동값으로 돌아갑니다. 칸에 마우스를 올리면 어떻게 계산했는지 보입니다. 주황 칸은 원본 데이터를 확인해야 하는 값입니다.</div>
+    ${mrH("3. 주요 성과", "최대 2건 · 성과 근거와 성공 요인을 함께 기재")}
+    ${wrap(`<th>No</th><th style="width:36%">주요 성과</th><th style="width:27%">성과 근거(수치)</th><th>성공 요인</th>`, s3)}
+    ${mrH("4. 주요 이슈 및 개선 조치", "사실·원인·조치·책임자를 연결하여 작성")}
+    ${wrap(`<th>No</th><th style="width:25%">주요 이슈</th><th style="width:22%">발생 원인</th><th>개선 조치</th><th>담당자</th><th>완료예정일</th>`, s4)}
+    ${mrH("5. 익월 중점 추진계획", "3건 이내 · 측정 가능한 목표 또는 완료 기준 설정")}
+    ${wrap(`<th>No</th><th style="width:23%">추진 과제</th><th style="width:18%">목표·완료 기준</th><th>세부 실행내용</th><th>담당자</th><th>완료기한</th>`, s5)}
+    ${mrH("6. 협조 및 의사결정 요청", "")}
+    <div class="mr-box">
+      <div class="row"><b>타 부서 협조 요청</b><div>${mrTA(key, rep, "s6/coop", dis)}</div></div>
+      <div class="row"><b>대표 결정·지원 요청</b><div>${mrTA(key, rep, "s6/ceo", dis)}</div></div>
+    </div>
+    ${mrH("7. 검토 의견 및 회의 결정사항", "팀장·대표가 작성")}
+    <div class="mr-box"><div style="padding:6px">${mrTA(key, rep, "s7", !canS7)}</div></div>`;
+}
+
+/* ── 제출 현황 ── */
+function mrStatusHtml(){
+  const order = ["none", "draft", "submitted", "reviewed", "approved"];
+  const card = (key, name, isMeeting) => {
+    const rep = mrRep(mrYm, key) || {}, meta = rep.meta || {}, st = meta.status || "none", s = rep.sign || {};
+    const lv = order.indexOf(st), steps = isMeeting ? [lv >= 2, lv >= 4] : [lv >= 2, lv >= 3, lv >= 4];
+    return `<div class="card mr-card" data-act="open" data-view="${key}">
+      <div class="nm"><span>${name}</span><span class="mr-pill ${st}">${(isMeeting ? MR_ST_MEET : MR_ST)[st]}</span></div>
+      <div class="mr-steps">${steps.map(on => `<i class="${on ? "on" : ""}"></i>`).join("")}</div>
+      <div class="hint">${s.write ? "작성 " + esc(s.write.by) + " " + mrStamp(s.write.at) : (meta.updatedAt ? "수정 " + esc(meta.updatedBy || "") + " " + mrStamp(meta.updatedAt) : "아직 시작 전")}${!isMeeting && mrLeader(key) ? "<br>팀장 " + esc(mrLeader(key)) : ""}</div>
+    </div>`;
+  };
+  const req = (field, title) => {
+    const rows = MR_TEAMS.map(t => { const v = mrGet(mrRep(mrYm, t.key) || {}, "s6/" + field); return v ? `<tr><td style="width:130px"><b>${t.name}</b></td><td style="white-space:pre-wrap">${esc(v)}</td></tr>` : ""; }).join("");
+    return `<div class="section-title"><h2>${title}</h2></div><div class="table-wrap"><table><tbody>${rows || `<tr><td class="hint">${mrYmK(mrYm)} 보고서에 적힌 요청이 없습니다.</td></tr>`}</tbody></table></div>`;
+  };
+  const issues = MR_TEAMS.flatMap(t => [0, 1, 2].map(i => { const r = mrGet(mrRep(mrYm, t.key) || {}, "s4/" + i); return (r && r.issue) ? { team:t.name, ...r } : null; }).filter(Boolean));
+  return `<div class="grid mr-cards">${MR_TEAMS.map(t => card(t.key, t.name)).join("")}${card("meeting", "경영회의 결과서", true)}</div>
+    <div class="hint">카드를 누르면 해당 보고서가 열립니다. 막대는 작성 → 팀장 검토 → 대표 승인 순서입니다.</div>
+    ${req("ceo", "대표 결정·지원 요청 모아보기")}
+    ${req("coop", "타 부서 협조 요청 모아보기")}
+    <div class="section-title"><h2>이번 달 주요 이슈</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>부서</th><th>주요 이슈</th><th>개선 조치</th><th>담당자</th><th>완료예정일</th></tr></thead><tbody>
+      ${issues.map(r => `<tr><td><b>${r.team}</b></td><td style="white-space:pre-wrap">${esc(r.issue)}</td><td style="white-space:pre-wrap">${esc(r.action || "")}</td><td>${esc(r.owner || "")}</td><td>${esc((r.due || "").replace(/-/g, "."))}</td></tr>`).join("") || `<tr><td colspan="5" class="hint">등록된 이슈가 없습니다.</td></tr>`}
+    </tbody></table></div>`;
+}
+
+/* ── 경영회의 결과서 ── */
+function mrMeetingHtml(){
+  const key = "meeting", rep = mrRep(mrYm, key) || {}, st = (rep.meta || {}).status || "none";
+  const me = currentUser(), dis = (st !== "none" && st !== "draft") || !me;
+  const wrap = (head, body) => `<div class="table-wrap"><table class="mr-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  const dept = MR_TEAMS.map(t => `<tr><td class="nm">${t.name}${dis ? "" : `<br><button class="mini-btn" style="margin-top:5px" data-act="pull" data-team="${t.key}">보고서에서 가져오기</button>`}</td>
+    <td>${mrTA(key, rep, `dept/${t.key}/summary`, dis)}</td><td>${mrTA(key, rep, `dept/${t.key}/decision`, dis)}</td><td style="width:130px">${mrIN(key, rep, `dept/${t.key}/owner`, dis)}</td></tr>`).join("");
+  const goals = [0, 1, 2].map(i => `<tr><td class="no">${i + 1}</td><td>${mrTA(key, rep, `goals/${i}/goal`, dis)}</td><td>${mrTA(key, rep, `goals/${i}/basis`, dis)}</td><td style="width:130px">${mrIN(key, rep, `goals/${i}/dept`, dis)}</td><td style="width:150px">${mrIN(key, rep, `goals/${i}/due`, dis, "date")}</td></tr>`).join("");
+  const acts = [0, 1, 2, 3, 4, 5].map(i => `<tr><td class="no">${i + 1}</td><td>${mrTA(key, rep, `actions/${i}/task`, dis)}</td><td style="width:150px">${mrIN(key, rep, `actions/${i}/owner`, dis)}</td><td style="width:150px">${mrIN(key, rep, `actions/${i}/due`, dis, "date")}</td><td style="width:22%">${mrTA(key, rep, `actions/${i}/check`, dis)}</td></tr>`).join("");
+  const checks = [0, 1, 2].map(i => `<tr><td class="no">${i + 1}</td><td>${mrTA(key, rep, `checks/${i}/item`, dis)}</td><td style="width:150px">${mrIN(key, rep, `checks/${i}/owner`, dis)}</td><td style="width:150px">${mrIN(key, rep, `checks/${i}/date`, dis, "date")}</td></tr>`).join("");
+  const prevM = mrRep(mrPrevYm(mrYm), key) || {};
+  const carried = [0, 1, 2].map(i => mrGet(prevM, "checks/" + i)).filter(r => r && r.item);
+  const carriedHtml = carried.length ? `<div class="mr-note info" style="margin-top:14px"><b>전월 회의에서 넘어온 확인사항</b><br>${carried.map(r => "· " + esc(r.item) + (r.owner ? " (" + esc(r.owner) + ")" : "")).join("<br>")}</div>` : "";
+  return mrHeadHtml(key, "월간 경영회의 결과서") + carriedHtml + `
+    <div class="mr-meta" style="grid-template-columns:1fr 1fr 1fr">
+      <div><div class="l">회의월</div>${mrYmK(mrYm)}</div>
+      <div><div class="l">회의일</div><input type="date" ${mrAttr(key, "date")} value="${esc(rep.date || "")}" ${dis ? "disabled" : ""} style="padding:4px 8px"></div>
+      <div><div class="l">참석자</div><input ${mrAttr(key, "attendees")} value="${esc(rep.attendees || "")}" ${dis ? "disabled" : ""} style="padding:4px 8px"></div>
+    </div>
+    ${mrH("1. 부서별 핵심 논의사항", "핵심 사실과 결정이 필요한 내용만 기재")}
+    ${wrap(`<th style="width:150px">부서</th><th>핵심 성과·이슈</th><th style="width:28%">회의 결정</th><th>후속 담당</th>`, dept)}
+    ${mrH("2. 다음 달 전사 중점목표", "3건 이내 · 수치 또는 완료 기준 포함")}
+    ${wrap(`<th>No</th><th>중점목표</th><th style="width:28%">목표·완료 기준</th><th>주관부서</th><th>완료기한</th>`, goals)}
+    ${mrH("3. 회의 핵심 결론", "")}
+    <div class="mr-box"><div style="padding:6px">${mrTA(key, rep, "conclusion", dis)}</div></div>
+    ${mrH("4. 회의 결정 및 실행과제", "결정된 행동만 기록")}
+    ${wrap(`<th>No</th><th>실행과제</th><th>담당자·부서</th><th>완료기한</th><th>진행 확인</th>`, acts)}
+    ${mrH("5. 미결사항 및 대표 결정사항", "")}
+    <div class="mr-box">
+      <div class="row"><b>미결사항</b><div>${mrTA(key, rep, "pending", dis)}</div></div>
+      <div class="row"><b>대표 결정사항</b><div>${mrTA(key, rep, "ceoDecision", dis)}</div></div>
+    </div>
+    ${mrH("6. 다음 회의 확인사항", "")}
+    ${wrap(`<th>No</th><th>확인사항</th><th>담당자·부서</th><th>확인 예정일</th>`, checks)}`;
+}
+async function mrPull(team){
+  const r = mrRep(mrYm, team);
+  if (!r){ showToast(mrTeam(team).name + " 보고서가 아직 없습니다", true); return; }
+  const a = [0, 1].map(i => mrGet(r, `s3/${i}/title`)).filter(Boolean), b = [0, 1, 2].map(i => mrGet(r, `s4/${i}/issue`)).filter(Boolean);
+  const txt = [a.length ? "성과: " + a.join(" / ") : "", b.length ? "이슈: " + b.join(" / ") : ""].filter(Boolean).join("\n");
+  if (!txt){ showToast("가져올 성과·이슈가 보고서에 없습니다", true); return; }
+  const cur = mrGet(mrRep(mrYm, "meeting") || {}, `dept/${team}/summary`);
+  if (cur && !confirm("이미 적힌 내용을 보고서 내용으로 바꿀까요?")) return;
+  await mrFlush();
+  if (await mrSave("meeting", { [`dept/${team}/summary`]: txt })) mrRender();
+}
+
+/* ── KPI 추이 (저장된 보고서 기준) ── */
+function mrTrendHtml(){
+  const key = mrTrendTeam, months = [5, 4, 3, 2, 1, 0].map(n => mrShift(mrYm, -n));
+  const chips = MR_TEAMS.map(t => `<button class="mr-tab ${t.key === key ? "active" : ""}" data-act="trend" data-team="${t.key}">${t.name}</button>`).join("");
+  const spark = vals => {
+    const pts = vals.map((v, i) => [i, v]).filter(p => p[1] !== null);
+    if (pts.length < 2) return "";
+    const mn = Math.min(...pts.map(p => p[1])), mx = Math.max(...pts.map(p => p[1])), W = 84, H = 22;
+    const xy = p => (4 + p[0] * (W - 8) / 5).toFixed(1) + "," + (mx === mn ? H / 2 : (H - 4 - (p[1] - mn) / (mx - mn) * (H - 8))).toFixed(1);
+    const last = xy(pts[pts.length - 1]).split(",");
+    return `<svg class="mr-spark" width="${W}" height="${H}"><polyline points="${pts.map(xy).join(" ")}" fill="none" stroke="#00B173" stroke-width="1.6"/><circle cx="${last[0]}" cy="${last[1]}" r="2.4" fill="#00915E"/></svg>`;
+  };
+  const rows = mrKpis(key).map(kd => {
+    const cells = months.map(ym => { const rep = mrRep(ym, key); if (!rep) return { t:"", n:null }; const e = mrEff(key, ym, kd.k, "cur"); return { t: mrFmtVal(e.v, kd, e.src), n: mrNum(e.v) }; });
+    const tg = (((mrRep(mrYm, key) || {}).kpi || {})[kd.k] || {}).target || "";
+    return `<tr><td><b>${kd.name}</b></td><td class="hint">${kd.unit}</td>${cells.map(c => `<td style="text-align:right;font-variant-numeric:tabular-nums">${c.t ? esc(c.t) : '<span class="hint">–</span>'}</td>`).join("")}<td style="text-align:right">${esc(tg)}</td><td>${spark(cells.map(c => c.n))}</td></tr>`;
+  }).join("");
+  return `<div class="mr-tabs">${chips}</div>
+    <div class="table-wrap"><table><thead><tr><th>지표</th><th>단위</th>${months.map(ym => `<th style="text-align:right">${ym.slice(2).replace("-", ".")}</th>`).join("")}<th style="text-align:right">${mrYm.slice(5)}월 목표</th><th>추이</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="hint" style="margin-top:8px">보고서가 저장된 달만 표시됩니다 · 위쪽 ◀ ▶로 기준 월을 옮기면 그 달까지 6개월을 보여 줍니다.</div>`;
+}
+
+/* ── 작성 기준 (DBM-MR-GUIDE) ── */
+function mrGuideHtml(){
+  const li = a => "<ul>" + a.map(x => `<li>${x}</li>`).join("") + "</ul>";
+  return `<div class="card mr-guide" style="padding:22px 26px">
+    <h3 style="margin-top:0">1. 운영 원칙</h3>
+    ${li(["보고서는 업무 나열이 아니라 결과, 원인, 개선조치, 다음 달 실행계획 중심으로 작성합니다.", "모든 실적과 목표는 같은 기준일과 같은 데이터 원천을 사용합니다.", "익월 중점 추진계획은 다음 달 보고서의 「전월 중점 추진계획 이행 결과」에 그대로 옮깁니다. (이 화면에서는 자동으로 넘어갑니다)", "각 팀 보고서는 작성 후 검토와 승인을 거치며, 결재일은 실제 확인한 날짜가 기록됩니다."])}
+    <h3>2. 작성 기준</h3>
+    <div class="table-wrap"><table><tbody>
+      <tr><td style="width:150px"><b>전월 계획 이행</b></td><td>지난달 확정한 추진계획을 그대로 옮기고, 실적·달성률·미달 원인·후속조치를 작성</td></tr>
+      <tr><td><b>핵심지표(KPI)</b></td><td>전월·당월·목표를 같은 단위로 작성하고, 숫자가 변한 원인을 간단히 설명</td></tr>
+      <tr><td><b>주요 성과</b></td><td>최대 2건만 선정하고, 성과를 뒷받침하는 수치와 성공 요인을 함께 작성</td></tr>
+      <tr><td><b>주요 이슈</b></td><td>문제의 사실, 발생 원인, 개선조치, 담당자, 완료예정일을 한 줄로 연결</td></tr>
+      <tr><td><b>익월 추진계획</b></td><td>3건 이내로 작성하고, 목표 또는 완료 기준이 측정 가능하도록 설정</td></tr>
+      <tr><td><b>협조·결정 요청</b></td><td>타 부서가 해야 할 일과 대표가 결정해야 할 일을 구분하여 작성</td></tr>
+    </tbody></table></div>
+    <h3>3. KPI 계산 공식</h3>
+    ${li(["문의→실측 예약률 = 실측 예약 수 ÷ 신규 문의 수 × 100", "샘플→실측 전환율 = 기준기간 내 샘플 발송 고객 중 실측 예약 고객 비율", "상담→실측 예약률 = 실측 예약 수 ÷ 신규 상담 배정 건수 × 100", "문의당 광고비(CPL) = 총 광고비 ÷ 신규 문의 수", "예약 취소율 = 그 달 취소된 시공 예약 ÷ 그 달 접수된 시공 예약(취소 포함) × 100", "전화 콜백률 = 콜백 완료 ÷ 놓친 전화 × 100", "AS 발생률 = AS 접수 건수 ÷ 시공 완료 건수 × 100", "자재 로스율 = 로스 수량 ÷ 총 투입 수량 × 100"])}
+    <h3>4. 자동으로 채워지는 숫자</h3>
+    <div class="table-wrap"><table><thead><tr><th style="width:210px">지표</th><th>가져오는 곳과 기준</th></tr></thead><tbody>
+      <tr><td>총 광고비</td><td>${MR_SRC.budget}</td></tr>
+      <tr><td>신규 문의 수 · 신규 상담 배정 건수</td><td>샘플 신청·예약 폼·예약 등록 중 가장 빠른 날이 해당 월인 고객 수(같은 전화번호는 1명) + 숨고 유입. 카톡 채팅·전화로만 문의하고 끝난 고객은 기록이 없어 빠집니다</td></tr>
+      <tr><td>샘플 발송 수</td><td>${MR_SRC.samples}</td></tr>
+      <tr><td>실측 예약 수 (마케팅·CS)</td><td>${MR_SRC.reservations}</td></tr>
+      <tr><td>샘플→실측 전환율</td><td>${MR_SRC.cohort}</td></tr>
+      <tr><td>전화 콜백률</td><td>상담전화 탭의 해당 월 콜백 완료 합계 ÷ 놓친 전화 합계</td></tr>
+      <tr><td>재접촉→실측 예약률</td><td>해당 월에 콜백 메시지를 받은 고객 중, 발송일 이후 시공일의 예약이 살아 있는 고객 비율</td></tr>
+      <tr><td>예약 취소율</td><td>취소이력 탭의 해당 월 시공 예약 취소 건수 ÷ 해당 월 접수 건수(유지 + 접수 후 취소)</td></tr>
+      <tr><td>시공 완료 건수</td><td>${MR_SRC.installs}</td></tr>
+      <tr><td>총 시공 수량</td><td>위 시공 건의 판매갯수 합계 (AS에 들어간 장수 제외)</td></tr>
+      <tr><td>팀당 평균 시공 건수</td><td>시공 완료 건수 ÷ 팀설정 탭의 해당 지역 팀 수</td></tr>
+      <tr><td>자재 로스율</td><td>해당 월에 끝난 재고조사 구간들의 로스 합 ÷ 투입 수량(첫 구간 기초재고 + 입고). 재고 화면의 누적 로스율과 같은 식</td></tr>
+      <tr><td>AS 접수 건수</td><td>시공스케줄의 AS 방문 중 방문일이 해당 월인 건수, 지역별 (유상수리 제외)</td></tr>
+      <tr><td>결제·서류 누락 건수</td><td>해당 월 시공 중 결제상태가 미입금·부분입금이거나 미결제금액이 남은 건 + 시공일이 지났는데 보고가 없는 건</td></tr>
+      <tr><td>예약률 · CPL · AS 발생률</td><td>위 공식으로 자동 계산</td></tr>
+    </tbody></table></div>
+    <div class="hint" style="margin-top:8px">자동값은 수정할 수 있고, 제출하는 순간의 값으로 고정 저장됩니다. 고객 불만 접수 건수·평균 시공 소요시간·컴플레인 건수는 기록하는 곳이 없어 직접 입력합니다.</div>
+  </div>`;
+}
+
+/* ── 결재 ── */
+function mrSnapshot(key){
+  const upd = {};
+  mrKpis(key).forEach(kd => ["prev", "cur"].forEach(col => {
+    const e = mrEff(key, mrYm, kd.k, col);
+    if (!mrHas(e.v)) return;
+    upd[`kpi/${kd.k}/${col}`] = mrFmtVal(e.v, kd, e.src);
+    upd[`kpi/${kd.k}/${col}Src`] = e.src || "manual";
+  }));
+  [0, 1, 2].forEach(i => { const c = mrCarry(key, i); if (c){ upd[`s1/${i}/task`] = c.task || ""; upd[`s1/${i}/goal`] = c.goal || ""; } });
+  return upd;
+}
+async function mrSetStatus(key, act){
+  const me = currentUser(); if (!me){ ensureUser(); return; }
+  await mrFlush();
+  const rep = mrRep(mrYm, key) || {}, st = (rep.meta || {}).status || "none", s = rep.sign || {};
+  const isMeeting = key === "meeting", admin = mrIsAdmin(), leader = !isMeeting && mrIsLeader(key);
+  const who = { by:me, at:Date.now() }, label = (isMeeting ? "경영회의 결과서" : mrTeam(key).name + " 월간보고") + " " + mrYm;
+  let upd = null, log = "";
+  if (act === "submit" && (st === "none" || st === "draft")){
+    if (!confirm(`${label}\n작성 완료로 제출할까요?\n제출하면 내용이 잠기고, KPI 숫자는 지금 값으로 고정됩니다.`)) return;
+    upd = isMeeting ? {} : mrSnapshot(key);
+    upd["sign/write"] = who; upd["meta/returned"] = null; upd["meta/status"] = "submitted";
+    if (leader){ upd["sign/review"] = who; upd["meta/status"] = "reviewed"; }
+    if (isMeeting && admin){ upd["sign/review"] = who; upd["sign/approve"] = who; upd["meta/status"] = "approved"; }
+    log = "제출";
+  } else if (act === "review" && st === "submitted" && (leader || admin)){
+    upd = { "sign/review":who, "meta/status":"reviewed" }; log = "팀장 검토 승인";
+  } else if (act === "approve" && admin && (st === "submitted" || st === "reviewed")){
+    upd = { "sign/approve":who, "meta/status":"approved" };
+    if (!s.review) upd["sign/review"] = who;
+    log = "대표 승인";
+  } else if (act === "return" && ((leader && st === "submitted") || (admin && (st === "submitted" || st === "reviewed")))){
+    const reason = prompt("반려 사유를 적어 주세요 (작성자에게 표시됩니다)");
+    if (reason === null) return;
+    upd = { "sign":null, "meta/status":"draft", "meta/returned":{ by:me, at:Date.now(), reason:reason.trim() } }; log = "반려";
+  } else if (act === "recall" && s.write && evSameName(s.write.by, me) && (st === "submitted" || (st === "reviewed" && s.review && evSameName(s.review.by, me)))){
+    upd = { "sign":null, "meta/status":"draft" }; log = "제출 취소";
+  } else if (act === "unapprove" && admin && st === "approved"){
+    if (!confirm(`${label}\n승인을 취소할까요?`)) return;
+    upd = isMeeting ? { "sign":null, "meta/status":"draft" } : { "sign/approve":null, "meta/status":"reviewed" }; log = "승인 취소";
+  }
+  if (!upd) return;
+  const base = "monthly/" + mrYm + "/" + key + "/", full = {};
+  Object.entries(upd).forEach(([p, v]) => { full[base + p] = (v === "" || v === undefined) ? null : v; });
+  if (await safeWrite(log, () => orgRef.update(full))){ logAction("월간보고", `${label} — ${log}`); mrRender(); }
+}
+
+/* ── 팀장 지정 (관리자) ── */
+function mrOpenCfg(){
+  if (!mrIsAdmin()) return;
+  const people = entries(data.people).sort(byOrder).map(p => p.name).filter(Boolean);
+  $("mrCfgBody").innerHTML = MR_TEAMS.map(t => {
+    const cur = mrLeader(t.key), list = cur && !people.includes(cur) ? [cur, ...people] : people;
+    return `<label>${t.name} 팀장 <select id="mrCfg_${t.key}"><option value="">미지정 (대표가 검토 겸함)</option>${list.map(n => `<option ${n === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>`;
+  }).join("") + `<div class="hint" style="grid-column:1/-1">팀장은 자기 팀 보고서를 검토 승인하거나 반려할 수 있습니다. 팀장이 직접 제출하면 작성과 검토가 함께 처리됩니다.</div>`;
+  mrCfgModal.showModal();
+}
+$("mrCfgBtn").onclick = mrOpenCfg;
+$("mrCfgSave").onclick = async () => {
+  const leaders = {}; MR_TEAMS.forEach(t => { const v = $("mrCfg_" + t.key).value; if (v) leaders[t.key] = v; });
+  if (await safeWrite("팀장 지정", () => orgRef.child("monthlyCfg/leaders").set(leaders), $("mrCfgSave"))){
+    logAction("월간보고", "팀장 지정: " + (MR_TEAMS.map(t => t.name + "=" + (leaders[t.key] || "미지정")).join(", ")));
+    mrCfgModal.close(); mrRender();
+  }
+};
+
+/* ── 이벤트 ── */
+async function mrGo(view){ await mrFlush(); mrView = view; mrRender(); }
+$("mrPrev").onclick = async () => { await mrFlush(); mrYm = mrShift(mrYm, -1); mrRender(); };
+$("mrNext").onclick = async () => { await mrFlush(); mrYm = mrShift(mrYm, 1); mrRender(); };
+$("mrTabs").addEventListener("click", e => { const b = e.target.closest("[data-act='open']"); if (b) mrGo(b.dataset.view); });
+(() => {
+  const body = $("mrBody");
+  body.addEventListener("input", e => {
+    const el = e.target; if (!el.dataset.key) return;
+    if (el.tagName === "TEXTAREA") mrGrow(el);
+    const old = mrTimers.get(el); if (old) clearTimeout(old.id);
+    mrTimers.set(el, { id: setTimeout(() => mrSaveEl(el), 2500) });
+  });
+  body.addEventListener("change", e => { if (e.target.dataset.key) mrSaveEl(e.target); });
+  body.addEventListener("focusout", () => setTimeout(() => { if (mrDirty && !mrFocusInside() && !mrPointerDown) mrRender(); }, 0));
+  body.addEventListener("pointerdown", () => { mrPointerDown = true; }, true);
+  const up = () => setTimeout(() => { mrPointerDown = false; if (mrDirty && !mrFocusInside()) mrRender(); }, 0);
+  window.addEventListener("pointerup", up, true);
+  window.addEventListener("pointercancel", up, true);
+  body.addEventListener("click", async e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const act = b.dataset.act;
+    if (act === "open") return mrGo(b.dataset.view);
+    if (act === "trend"){ mrTrendTeam = b.dataset.team; return mrRender(); }
+    if (act === "pull") return mrPull(b.dataset.team);
+    if (act === "refreshAuto"){ await mrFlush(); mrLoadAuto(mrYm, true); mrLoadAuto(mrPrevYm(mrYm), true); showToast("자동값을 다시 불러옵니다"); return mrRender(); }
+    if (["submit", "review", "approve", "return", "recall", "unapprove"].includes(act)) return mrSetStatus(b.dataset.key, act);
+  });
+})();
+
+/* ── 인쇄 (A4 · 양식과 같은 구성) ── */
+const mrPe = v => esc(v === null || v === undefined ? "" : v);
+const mrPd = v => mrPe(String(v || "").replace(/-/g, ". "));
+function mrPrintSign(rep){
+  const s = rep.sign || {}, n = o => o ? mrPe(o.by) : "", d = o => o ? mrDay(o.at) : "20 . .";
+  return `<table class="mrp-sign"><tr><th style="width:15mm">결재</th><th>작성</th><th>검토</th><th>승인</th></tr>
+    <tr class="sg"><td class="lab">서명</td><td>${n(s.write)}</td><td>${n(s.review)}</td><td>${n(s.approve)}</td></tr>
+    <tr><td class="lab">일자</td><td>${d(s.write)}</td><td>${d(s.review)}</td><td>${d(s.approve)}</td></tr></table>`;
+}
+const mrPrintFoot = (form, page, extra) => `<div class="mrp-foot"><span>서식번호 ${form} | 개정 2026.12</span><span>${page}</span><span>${extra}</span></div>`;
+function mrPrintReport(key){
+  const T = mrTeam(key), rep = mrRep(mrYm, key) || {}, s = rep.sign || {}, meta = rep.meta || {};
+  const locked = meta.status && meta.status !== "draft";
+  const g = p => mrPe(mrGet(rep, p));
+  const author = mrPe((s.write && s.write.by) || meta.updatedBy || ""), [Y, M] = mrYm.split("-").map(Number);
+  const s1 = [0, 1, 2].map(i => { const c = locked ? null : mrCarry(key, i);
+    return `<tr class="mrp-r3"><td class="c">${i + 1}</td><td>${c ? mrPe(c.task) : g(`s1/${i}/task`)}</td><td>${c ? mrPe(c.goal) : g(`s1/${i}/goal`)}</td><td>${g(`s1/${i}/result`)}</td><td class="c">${g(`s1/${i}/rate`)}</td><td>${g(`s1/${i}/cause`)}</td></tr>`; }).join("");
+  const s2 = mrKpis(key).map(kd => { const p = mrEff(key, mrYm, kd.k, "prev"), c = mrEff(key, mrYm, kd.k, "cur"), cell = (rep.kpi || {})[kd.k] || {};
+    return `<tr class="mrp-rk"><td style="font-weight:700">${kd.name}</td><td class="c">${kd.unit}</td><td class="r">${mrPe(mrFmtVal(p.v, kd, p.src))}</td><td class="r">${mrPe(mrFmtVal(c.v, kd, c.src))}</td><td class="r">${mrPe(cell.target)}</td><td class="dl">${mrDelta(kd, p.v, c.v, cell.target).text.split(" · ").map(mrPe).join("<br>")}</td><td>${mrPe(cell.note)}</td></tr>`; }).join("");
+  const s3 = [0, 1].map(i => `<tr class="mrp-r2"><td class="c">${i + 1}</td><td>${g(`s3/${i}/title`)}</td><td>${g(`s3/${i}/basis`)}</td><td>${g(`s3/${i}/factor`)}</td></tr>`).join("");
+  const s4 = [0, 1, 2].map(i => `<tr class="mrp-r4"><td class="c">${i + 1}</td><td>${g(`s4/${i}/issue`)}</td><td>${g(`s4/${i}/cause`)}</td><td>${g(`s4/${i}/action`)}</td><td class="c">${g(`s4/${i}/owner`)}</td><td class="c">${mrPd(mrGet(rep, `s4/${i}/due`))}</td></tr>`).join("");
+  const s5 = [0, 1, 2].map(i => `<tr class="mrp-r4"><td class="c">${i + 1}</td><td>${g(`s5/${i}/task`)}</td><td>${g(`s5/${i}/goal`)}</td><td>${g(`s5/${i}/detail`)}</td><td class="c">${g(`s5/${i}/owner`)}</td><td class="c">${mrPd(mrGet(rep, `s5/${i}/due`))}</td></tr>`).join("");
+  const h = (t, n) => `<div class="mrp-h"><b>${t}</b><span>${n || ""}</span></div>`;
+  return `<div class="mrp-page">
+    <div class="mrp-top"><div><div class="mrp-brand">돌봄매트</div><div class="mrp-title">월간 업무 보고서</div></div>${mrPrintSign(rep)}</div>
+    <table><tr><td class="lab" style="width:20mm">부서</td><td>${T.name}</td><td class="lab" style="width:20mm">보고월</td><td class="c">${Y}년 ${M}월</td></tr>
+      <tr><td class="lab">작성자</td><td>${author}</td><td class="lab">작성일</td><td class="c">${s.write ? mrDay(s.write.at) : "20  년   월   일"}</td></tr></table>
+    ${h("1. 전월 중점 추진계획 이행 결과", "전월 보고서의 익월 추진계획을 그대로 이월")}
+    <table><tr><th style="width:9mm">No</th><th style="width:27%">추진 과제</th><th style="width:15%">목표·기준</th><th style="width:14%">실적</th><th style="width:11%">달성률</th><th>차이 원인 및 조치</th></tr>${s1}</table>
+    ${h("2. 핵심 성과지표(KPI) 현황", "전월·당월·목표는 같은 단위와 기준일 사용")}
+    <table><tr><th style="width:21%">지표명</th><th style="width:7%">단위</th><th style="width:12%">전월</th><th style="width:12%">당월</th><th style="width:11%">목표</th><th style="width:18%">증감·달성률</th><th>원인 및 해석</th></tr>${s2}</table>
+    ${h("3. 주요 성과", "최대 2건 · 성과 근거와 성공 요인을 함께 기재")}
+    <table><tr><th style="width:9mm">No</th><th style="width:38%">주요 성과</th><th style="width:24%">성과 근거(수치)</th><th>성공 요인</th></tr>${s3}</table>
+    ${mrPrintFoot(T.form, "1 / 2", T.name + " · " + mrYmK(mrYm))}
+  </div><div class="mrp-page">
+    <div class="mrp-brand">돌봄매트</div><div class="mrp-title" style="margin-bottom:6mm">월간 업무 보고서 (계속)</div>
+    <table><tr><td class="lab" style="width:20mm">부서</td><td>${T.name}</td><td class="lab" style="width:20mm">보고월</td><td class="c">${Y}년 ${M}월</td><td class="lab" style="width:20mm">작성자</td><td>${author}</td></tr></table>
+    ${h("4. 주요 이슈 및 개선 조치", "사실·원인·조치·책임자를 연결하여 작성")}
+    <table><tr><th style="width:9mm">No</th><th style="width:27%">주요 이슈</th><th style="width:23%">발생 원인</th><th>개선 조치</th><th style="width:10%">담당자</th><th style="width:13%">완료예정일</th></tr>${s4}</table>
+    ${h("5. 익월 중점 추진계획", "3건 이내 · 측정 가능한 목표 또는 완료 기준 설정")}
+    <table><tr><th style="width:9mm">No</th><th style="width:24%">추진 과제</th><th style="width:17%">목표·완료 기준</th><th>세부 실행내용</th><th style="width:10%">담당자</th><th style="width:13%">완료기한</th></tr>${s5}</table>
+    ${h("6. 협조 및 의사결정 요청")}
+    <table><tr><th style="width:36mm">구분</th><th>요청 내용</th></tr>
+      <tr class="mrp-r6"><td class="lab">타 부서 협조 요청</td><td>${g("s6/coop")}</td></tr><tr class="mrp-r6"><td class="lab">대표 결정·지원 요청</td><td>${g("s6/ceo")}</td></tr></table>
+    ${h("7. 검토 의견 및 회의 결정사항")}
+    <div class="mrp-free">${g("s7")}</div>
+    ${mrPrintFoot(T.form, "2 / 2", T.name + " · " + mrYmK(mrYm))}
+  </div>`;
+}
+function mrPrintMeeting(){
+  const rep = mrRep(mrYm, "meeting") || {}, s = rep.sign || {}, g = p => mrPe(mrGet(rep, p)), [Y, M] = mrYm.split("-").map(Number);
+  const author = mrPe((s.write && s.write.by) || (rep.meta || {}).updatedBy || "");
+  const h = (t, n) => `<div class="mrp-h"><b>${t}</b><span>${n || ""}</span></div>`;
+  const metaRow = `<tr><td class="lab" style="width:20mm">회의월</td><td class="c">${Y}년 ${M}월</td><td class="lab" style="width:20mm">회의일</td><td class="c">${rep.date ? mrPd(rep.date) : "20 . ."}</td><td class="lab" style="width:20mm">작성자</td><td>${author}</td></tr>`;
+  const dept = MR_TEAMS.map(t => `<tr class="mrp-r6"><td class="lab">${t.name}</td><td>${g(`dept/${t.key}/summary`)}</td><td>${g(`dept/${t.key}/decision`)}</td><td class="c">${g(`dept/${t.key}/owner`)}</td></tr>`).join("");
+  const goals = [0, 1, 2].map(i => `<tr class="mrp-r1"><td class="c">${i + 1}</td><td>${g(`goals/${i}/goal`)}</td><td>${g(`goals/${i}/basis`)}</td><td class="c">${g(`goals/${i}/dept`)}</td><td class="c">${mrPd(mrGet(rep, `goals/${i}/due`))}</td></tr>`).join("");
+  const acts = [0, 1, 2, 3, 4, 5].map(i => `<tr class="mrp-r1"><td class="c">${i + 1}</td><td>${g(`actions/${i}/task`)}</td><td class="c">${g(`actions/${i}/owner`)}</td><td class="c">${mrPd(mrGet(rep, `actions/${i}/due`))}</td><td>${g(`actions/${i}/check`)}</td></tr>`).join("");
+  const checks = [0, 1, 2].map(i => `<tr class="mrp-r1"><td class="c">${i + 1}</td><td>${g(`checks/${i}/item`)}</td><td class="c">${g(`checks/${i}/owner`)}</td><td class="c">${mrPd(mrGet(rep, `checks/${i}/date`))}</td></tr>`).join("");
+  return `<div class="mrp-page">
+    <div class="mrp-top"><div><div class="mrp-brand">돌봄매트</div><div class="mrp-title">월간 경영회의 결과서</div></div>${mrPrintSign(rep)}</div>
+    <table>${metaRow}<tr><td class="lab">참석자</td><td colspan="5">${g("attendees")}</td></tr></table>
+    ${h("1. 부서별 핵심 논의사항", "핵심 사실과 결정이 필요한 내용만 기재")}
+    <table><tr><th style="width:26mm">부서</th><th>핵심 성과·이슈</th><th style="width:28%">회의 결정</th><th style="width:15%">후속 담당</th></tr>${dept}</table>
+    ${h("2. 다음 달 전사 중점목표", "3건 이내 · 수치 또는 완료 기준 포함")}
+    <table><tr><th style="width:9mm">No</th><th>중점목표</th><th style="width:28%">목표·완료 기준</th><th style="width:15%">주관부서</th><th style="width:14%">완료기한</th></tr>${goals}</table>
+    ${h("3. 회의 핵심 결론")}
+    <div class="mrp-free">${g("conclusion")}</div>
+    ${mrPrintFoot("DBM-MR-MEETING", "1 / 2", mrYmK(mrYm))}
+  </div><div class="mrp-page">
+    <div class="mrp-brand">돌봄매트</div><div class="mrp-title" style="margin-bottom:6mm">월간 경영회의 결과서 (계속)</div>
+    <table>${metaRow}</table>
+    ${h("4. 회의 결정 및 실행과제", "결정된 행동만 기록")}
+    <table><tr><th style="width:9mm">No</th><th>실행과제</th><th style="width:18%">담당자·부서</th><th style="width:14%">완료기한</th><th style="width:22%">진행 확인</th></tr>${acts}</table>
+    ${h("5. 미결사항 및 대표 결정사항")}
+    <table><tr><th style="width:36mm">구분</th><th>내용</th></tr><tr class="mrp-r6"><td class="lab">미결사항</td><td>${g("pending")}</td></tr><tr class="mrp-r6"><td class="lab">대표 결정사항</td><td>${g("ceoDecision")}</td></tr></table>
+    ${h("6. 다음 회의 확인사항")}
+    <table><tr><th style="width:9mm">No</th><th>확인사항</th><th style="width:20%">담당자·부서</th><th style="width:16%">확인 예정일</th></tr>${checks}</table>
+    ${mrPrintFoot("DBM-MR-MEETING", "2 / 2", mrYmK(mrYm))}
+  </div>`;
+}
+$("mrPrintBtn").onclick = async () => {
+  await mrFlush();
+  const isTeam = !!mrTeam(mrView);
+  $("mrPrint").innerHTML = isTeam ? mrPrintReport(mrView) : mrView === "meeting" ? mrPrintMeeting() : mrPrintMeeting() + MR_TEAMS.map(t => mrPrintReport(t.key)).join("");
+  document.body.classList.add("mr-printing");
+  const done = () => { document.body.classList.remove("mr-printing"); $("mrPrint").innerHTML = ""; window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  if (!isTeam && mrView !== "meeting") showToast("경영회의 결과서와 4개 팀 보고서를 한 번에 인쇄합니다");
+  setTimeout(() => window.print(), 60);
+};
 </script>
 <script>
 /* ═══════════ 경영 데이터 대시보드 (조종실·시트 연동) ═══════════ */
@@ -5725,7 +6569,7 @@ function renderProducts(){
   }).sort((a,b) => b.adj - a.adj);
   if (!rows.length){ document.getElementById("productRows").innerHTML = '<div class="hint">해당 월 판매 데이터가 없습니다.</div>'; return; }
   const total = rows.reduce((s,r) => s + r.adj, 0);
-  const PRODUCT_NAMES = {"모던1m22":"모던 1M 22T","모던1m17":"모던 1M 17T","베이지1m22":"베이지 1M 22T","베이지1m17":"베이지 1M 17T","모던50":"모던 500","마블50":"마블 500","코튼50":"코튼 500"};
+  const PRODUCT_NAMES = {"모던1m22":"모던 1M 22T","모던1m17":"모던 1M 17T","베이지1m22":"베이지 1M 22T","베이지1m17":"베이지 1M 17T","PU화이트1m22":"PU화이트 1M 22T","논슬립애견1m17":"논슬립애견 1M 17T","모던50":"모던 500","마블50":"마블 500","코튼50":"코튼 500"};
   document.getElementById("productRows").innerHTML = rows.map(r => {
     const pct = total > 0 ? Math.round(r.adj/total*100) : 0;
     return `<div class="rowline">
@@ -6152,7 +6996,7 @@ function filmUsageByMonth(){
   (productAll || []).forEach(r => {
     const code = String(r.colorCode || "");
     if (!/1m/i.test(code)) return;
-    const color = ["모던", "베이지", "마블", "코튼"].find(c => code.indexOf(c) >= 0); if (!color) return;
+    const color = ["PU화이트", "논슬립애견", "모던", "베이지", "마블", "코튼"].find(c => code.indexOf(c) >= 0); if (!color) return; // 2026-12-19 신제품 필름(PU화이트·논슬립애견) 사용량도 집계
     const ym = String(r.period || "").slice(0, 7); if (!ym) return;
     out[ym] = out[ym] || {};
     out[ym][color] = (out[ym][color] || 0) + (Number(r.qty) || 0);
