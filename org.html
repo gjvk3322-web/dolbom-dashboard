@@ -5626,14 +5626,14 @@ function bindOcDrag(root){
 /* ═══════════ 월간보고 (2026-12-28) ═══════════
    양식: 돌봄매트 월간보고 작성 및 운영 기준 (DBM-MR · 개정 2026.12)
    Firebase: org/monthly/{YYYY-MM}/{mkt|cs|gg|bs|meeting} · org/monthlyCfg/leaders/{team}
-   결재: 작성 → 검토(팀장) → 승인(대표). 제출 시 KPI 자동값·전월 이월 내용을 그 시점 값으로 고정 저장.
+   결재: 작성 → 검토(팀장) → 승인(대표). 제출 후에도 대표 승인 전까지 수정 가능. 승인 시 KPI 자동값·전월 이월 내용을 그 시점 값으로 고정 저장.
    KPI 자동값: monthlyKpi API(monthlykpi.gs) 한 번 호출로 4개 팀 지표와 계산 내역을 받음. API가 없으면 예전 방식(monthStats·sampleCohort·예산 탭)으로 일부만.
    입력하면 수동값 우선, 지우면 자동값 복귀 */
 const MR_TEAMS = [
   { key:"mkt", name:"마케팅팀",    form:"DBM-MR-MKT",     kpi:"mkt" },
   { key:"cs",  name:"CS팀",        form:"DBM-MR-CS",      kpi:"cs" },
-  { key:"gg",  name:"경기 시공팀", form:"DBM-MR-INST-GG", kpi:"inst", region:"gyeonggi" },
-  { key:"bs",  name:"부산 시공팀", form:"DBM-MR-INST-BS", kpi:"inst", region:"busan" }
+  { key:"bs",  name:"부산 시공팀", form:"DBM-MR-INST-BS", kpi:"inst", region:"busan" },
+  { key:"gg",  name:"경기 시공팀", form:"DBM-MR-INST-GG", kpi:"inst", region:"gyeonggi" }
 ];
 const MR_KPI = {
   mkt: [
@@ -5787,7 +5787,7 @@ function mrAutoVal(key, kd, ym){ return mrAutoInfo(key, kd, ym).v; }
 function mrEff(key, ym, k, col){
   const rep = mrRep(ym, key) || {}, cell = (rep.kpi || {})[k] || {};
   const kd = mrKpis(key).find(x => x.k === k); if (!kd) return { v:"", src:"" };
-  const st = (rep.meta || {}).status, locked = !!st && st !== "draft";
+  const st = (rep.meta || {}).status, locked = st === "approved";   // 승인 전(작성 중·제출·검토)에는 자동값이 계속 최신으로 갱신됨
   if (col === "target") return { v: mrHas(cell.target) ? cell.target : "", src:"manual" };
   if (col === "prev"){
     if (mrHas(cell.prev) && (locked || !cell.prevSrc || cell.prevSrc === "manual")) return { v:cell.prev, src:cell.prevSrc || "manual" };
@@ -5932,11 +5932,11 @@ function mrHeadHtml(key, title){
   let note = "";
   if (meta.returned && st === "draft") note += `<div class="mr-note bad"><b>반려됨</b> · ${esc(meta.returned.by)} ${mrStamp(meta.returned.at)}${meta.returned.reason ? " — " + esc(meta.returned.reason) : ""}</div>`;
   if (!isMeeting && !mrLeader(key)) note += `<div class="mr-note warn">이 팀의 팀장이 아직 지정되지 않았습니다. 지정 전에는 대표가 검토와 승인을 함께 합니다.${mrIsAdmin() ? " 오른쪽 위 [팀장 지정]에서 정할 수 있어요." : ""}</div>`;
-  if (st !== "none" && st !== "draft") note += `<div class="mr-note info">${st === "approved" ? "승인 완료된 보고서입니다. 수정하려면 대표가 승인 취소를 해야 합니다." : "제출된 보고서라 내용이 잠겨 있습니다. 반려되거나 제출 취소하면 다시 수정할 수 있습니다."}</div>`;
+  if (st !== "none" && st !== "draft") note += `<div class="mr-note info">${st === "approved" ? "승인 완료된 보고서라 내용이 잠겨 있습니다. 수정하려면 대표가 승인 취소를 해야 합니다." : "제출된 보고서입니다. 대표 승인 전까지는 계속 수정할 수 있고, 승인되면 내용과 KPI 숫자가 그 시점 값으로 고정됩니다."}</div>`;
   return `<div class="card">
     <div class="mr-head">
       <div><span class="t">${esc(title)} · ${mrYmK(mrYm)}</span> <span class="mr-pill ${st}">${STL[st]}</span>
-        <div class="hint" style="margin-top:5px">${meta.updatedAt ? "마지막 수정 " + esc(meta.updatedBy || "") + " " + mrStamp(meta.updatedAt) : "아직 작성된 내용이 없습니다"}${!isMeeting && mrLeader(key) ? " · 팀장 " + esc(mrLeader(key)) : ""} <span class="mr-save" id="mrSaveHint"></span></div></div>
+        <div class="hint" style="margin-top:5px">${meta.updatedAt ? "마지막 수정 " + esc(meta.updatedBy || "") + " " + mrStamp(meta.updatedAt) + ((rep.sign && rep.sign.write && st !== "draft" && meta.updatedAt > rep.sign.write.at + 5000) ? " (제출 후 수정됨)" : "") : "아직 작성된 내용이 없습니다"}${!isMeeting && mrLeader(key) ? " · 팀장 " + esc(mrLeader(key)) : ""} <span class="mr-save" id="mrSaveHint"></span></div></div>
       ${mrSignsHtml(rep, isMeeting)}
     </div>
     <div class="mr-actions" style="margin-top:10px">${mrActionsHtml(key)}</div>
@@ -5956,7 +5956,7 @@ function mrCarry(key, i){            // 전월 보고서의 익월 추진계획 
 }
 function mrReportHtml(key){
   const T = mrTeam(key), rep = mrRep(mrYm, key) || {}, meta = rep.meta || {}, st = meta.status || "none";
-  const me = currentUser(), locked = st !== "none" && st !== "draft", dis = locked || !me;
+  const me = currentUser(), locked = st === "approved", dis = locked || !me;   // 제출 후에도 대표 승인 전까지는 수정 가능
   const canS7 = !!me && (mrIsLeader(key) || mrIsAdmin()) && st !== "approved";
   const s = rep.sign || {};
 
@@ -5990,7 +5990,7 @@ function mrReportHtml(key){
       <td><textarea rows="1" data-key="${key}" data-ym="${mrYm}" data-k="${kd.k}" data-col="note" ${dis ? "disabled" : ""}>${esc(cell.note || "")}</textarea></td></tr>`;
   }).join("");
   const stCur = mrApi.kpi[mrYm], thisYm = mrYmOf(new Date());
-  const autoHint = locked ? "제출 시점 값으로 고정됨"
+  const autoHint = locked ? "승인 시점 값으로 고정됨"
     : (!stCur || stCur.loading) ? "자동값 불러오는 중…"
     : stCur.ok ? `자동값 ${mrStamp(stCur.at).split(" ")[1]} 조회${mrYm === thisYm ? " · 진행 중인 달이라 조회 시점까지의 누계" : ""}`
     : "새 KPI API(monthlyKpi)에 연결되지 않아 일부 지표만 자동으로 채웠습니다";
@@ -6055,7 +6055,7 @@ function mrStatusHtml(){
 /* ── 경영회의 결과서 ── */
 function mrMeetingHtml(){
   const key = "meeting", rep = mrRep(mrYm, key) || {}, st = (rep.meta || {}).status || "none";
-  const me = currentUser(), dis = (st !== "none" && st !== "draft") || !me;
+  const me = currentUser(), dis = st === "approved" || !me;
   const wrap = (head, body) => `<div class="table-wrap"><table class="mr-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
   const dept = MR_TEAMS.map(t => `<tr><td class="nm">${t.name}${dis ? "" : `<br><button class="mini-btn" style="margin-top:5px" data-act="pull" data-team="${t.key}">보고서에서 가져오기</button>`}</td>
     <td>${mrTA(key, rep, `dept/${t.key}/summary`, dis)}</td><td>${mrTA(key, rep, `dept/${t.key}/decision`, dis)}</td><td style="width:130px">${mrIN(key, rep, `dept/${t.key}/owner`, dis)}</td></tr>`).join("");
@@ -6156,7 +6156,7 @@ function mrGuideHtml(){
       <tr><td>결제·서류 누락 건수</td><td>해당 월 시공 중 결제상태가 미입금·부분입금이거나 미결제금액이 남은 건 + 시공일이 지났는데 보고가 없는 건</td></tr>
       <tr><td>예약률 · CPL · AS 발생률</td><td>위 공식으로 자동 계산</td></tr>
     </tbody></table></div>
-    <div class="hint" style="margin-top:8px">자동값은 수정할 수 있고, 제출하는 순간의 값으로 고정 저장됩니다. 고객 불만 접수 건수·평균 시공 소요시간·컴플레인 건수는 기록하는 곳이 없어 직접 입력합니다.</div>
+    <div class="hint" style="margin-top:8px">자동값은 수정할 수 있고, 대표가 승인하는 순간의 값으로 고정 저장됩니다. 고객 불만 접수 건수·평균 시공 소요시간·컴플레인 건수는 기록하는 곳이 없어 직접 입력합니다.</div>
   </div>`;
 }
 
@@ -6180,7 +6180,7 @@ async function mrSetStatus(key, act){
   const who = { by:me, at:Date.now() }, label = (isMeeting ? "경영회의 결과서" : mrTeam(key).name + " 월간보고") + " " + mrYm;
   let upd = null, log = "";
   if (act === "submit" && (st === "none" || st === "draft")){
-    if (!confirm(`${label}\n작성 완료로 제출할까요?\n제출하면 내용이 잠기고, KPI 숫자는 지금 값으로 고정됩니다.`)) return;
+    if (!confirm(`${label}\n작성 완료로 제출할까요?\n제출 후에도 대표 승인 전까지는 수정할 수 있습니다.`)) return;
     upd = isMeeting ? {} : mrSnapshot(key);
     upd["sign/write"] = who; upd["meta/returned"] = null; upd["meta/status"] = "submitted";
     if (leader){ upd["sign/review"] = who; upd["meta/status"] = "reviewed"; }
@@ -6189,7 +6189,7 @@ async function mrSetStatus(key, act){
   } else if (act === "review" && st === "submitted" && (leader || admin)){
     upd = { "sign/review":who, "meta/status":"reviewed" }; log = "팀장 검토 승인";
   } else if (act === "approve" && admin && (st === "submitted" || st === "reviewed")){
-    upd = { "sign/approve":who, "meta/status":"approved" };
+    upd = Object.assign(isMeeting ? {} : mrSnapshot(key), { "sign/approve":who, "meta/status":"approved" });   // 승인 시점 값으로 고정
     if (!s.review) upd["sign/review"] = who;
     log = "대표 승인";
   } else if (act === "return" && ((leader && st === "submitted") || (admin && (st === "submitted" || st === "reviewed")))){
@@ -6270,7 +6270,7 @@ function mrPrintSign(rep){
 const mrPrintFoot = (form, page, extra) => `<div class="mrp-foot"><span>서식번호 ${form} | 개정 2026.12</span><span>${page}</span><span>${extra}</span></div>`;
 function mrPrintReport(key){
   const T = mrTeam(key), rep = mrRep(mrYm, key) || {}, s = rep.sign || {}, meta = rep.meta || {};
-  const locked = meta.status && meta.status !== "draft";
+  const locked = meta.status === "approved";
   const g = p => mrPe(mrGet(rep, p));
   const author = mrPe((s.write && s.write.by) || meta.updatedBy || ""), [Y, M] = mrYm.split("-").map(Number);
   const s1 = [0, 1, 2].map(i => { const c = locked ? null : mrCarry(key, i);
