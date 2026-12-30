@@ -5635,36 +5635,36 @@ const MR_TEAMS = [
   { key:"bs",  name:"부산 시공팀", form:"DBM-MR-INST-BS", kpi:"inst", region:"busan" },
   { key:"gg",  name:"경기 시공팀", form:"DBM-MR-INST-GG", kpi:"inst", region:"gyeonggi" }
 ];
-const MR_KPI = {
+const MR_KPI = {   // 각 팀 표는 우선순위 순(위에서부터): 결과 → 전환·품질 → 효율 → 비용·참고
   mkt: [
-    { k:"adCost",  name:"총 광고비",            unit:"원", neutral:true, auto:"budget" },
-    { k:"inquiry", name:"신규 문의 수",          unit:"건", auto:"api" },
-    { k:"sample",  name:"샘플 발송 수",          unit:"건", auto:"samples" },
     { k:"reserve", name:"예약 건수",             unit:"건", auto:"reservations" },
     { k:"installs", name:"시공 완료 건수",       unit:"건", auto:"installsAll" },
+    { k:"inquiry", name:"신규 문의 수",          unit:"건", auto:"api" },
     { k:"inqRate", name:"문의→예약률",           unit:"%",  calc:["reserve","inquiry",100] },
+    { k:"sample",  name:"샘플 발송 수",          unit:"건", auto:"samples" },
     { k:"smpRate", name:"샘플→예약 전환율",      unit:"%",  auto:"cohort" },
+    { k:"adCost",  name:"총 광고비",            unit:"원", neutral:true, auto:"budget" },
     { k:"cpl",     name:"문의당 광고비(CPL)",    unit:"원", lower:true, calc:["adCost","inquiry",1] }
   ],
   cs: [
-    { k:"assigned",  name:"신규 상담 배정 건수",  unit:"건", auto:"api" },
-    { k:"callback",  name:"전화 콜백률",          unit:"%",  auto:"api" },
     { k:"reserve",   name:"예약 건수",            unit:"건", auto:"reservations" },
     { k:"consRate",  name:"상담→예약률",          unit:"%",  calc:["reserve","assigned",100] },
-    { k:"recontact", name:"재접촉→예약률",        unit:"%",  auto:"api" },
     { k:"cancel",    name:"예약 취소율",          unit:"%",  lower:true, auto:"api" },
-    { k:"complaint", name:"고객 불만 접수 건수",  unit:"건", lower:true }
+    { k:"recontact", name:"재접촉→예약률",        unit:"%",  auto:"api" },
+    { k:"callback",  name:"전화 콜백률",          unit:"%",  auto:"api" },
+    { k:"complaint", name:"고객 불만 접수 건수",  unit:"건", lower:true },
+    { k:"assigned",  name:"신규 상담 배정 건수",  unit:"건", auto:"api" }
   ],
   inst: [
     { k:"installs", name:"시공 완료 건수",        unit:"건", auto:"installs" },
-    { k:"qty",      name:"총 시공 수량",          unit:"장", auto:"api" },
-    { k:"perTeam",  name:"팀당 평균 시공 건수",   unit:"건", auto:"api", dec:1 },
-    { k:"hours",    name:"평균 시공 소요시간",    unit:"시간", lower:true },
-    { k:"loss",     name:"자재 로스율",           unit:"%",  lower:true, auto:"api" },
-    { k:"as",       name:"AS 접수 건수",          unit:"건", lower:true, auto:"api" },
     { k:"asRate",   name:"AS 발생률",             unit:"%",  lower:true, calc:["as","installs",100] },
+    { k:"as",       name:"AS 접수 건수",          unit:"건", lower:true, auto:"api" },
     { k:"claim",    name:"컴플레인 건수",         unit:"건", lower:true },
-    { k:"missing",  name:"결제·서류 누락 건수",   unit:"건", lower:true, auto:"api" }
+    { k:"perTeam",  name:"팀당 평균 시공 건수",   unit:"건", auto:"api", dec:1 },
+    { k:"loss",     name:"자재 로스율",           unit:"%",  lower:true, auto:"api" },
+    { k:"missing",  name:"결제·서류 누락 건수",   unit:"건", lower:true, auto:"api" },
+    { k:"qty",      name:"총 시공 수량",          unit:"장", auto:"api" },
+    { k:"hours",    name:"평균 시공 소요시간",    unit:"시간", lower:true }
   ]
 };
 /* 자동값 출처 안내(작성 기준 화면·monthlyKpi API가 없을 때의 툴팁). API가 있으면 API가 준 계산 내역을 툴팁에 씁니다. */
